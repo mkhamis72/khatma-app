@@ -178,3 +178,62 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@v4
+
+  # Temporary: APKs with parts removed, to find what stops the app
+  # installing on a Samsung S24 Ultra. Remove once found.
+  install-test:
+    if: github.ref == 'refs/heads/claude/project-thread-op870v'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    strategy:
+      matrix:
+        variant: [nopush, nonotif, build15]
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - if: matrix.variant == 'build15'
+        run: git checkout d3e166c
+      - if: matrix.variant != 'build15'
+        run: python3 tool/install_variant.py ${{ matrix.variant }}
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      - name: Restore debug keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: android-debug-keystore-v1
+      - run: |
+          flutter build apk --release --build-number ${{ github.run_number }}
+          mv build/app/outputs/flutter-apk/app-release.apk test-${{ matrix.variant }}.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: test-${{ matrix.variant }}
+          path: test-${{ matrix.variant }}.apk
+
+  install-test-release:
+    needs: install-test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: test-*
+          merge-multiple: true
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete install-test --cleanup-tag --yes -R "$GITHUB_REPOSITORY" || true
+          gh release create install-test test-*.apk -R "$GITHUB_REPOSITORY" \
+            --prerelease --latest=false --target "$GITHUB_SHA" \
+            --title "تجربة التثبيت" --notes "نسخ تجريبية لمعرفة سبب مشكلة التثبيت."
