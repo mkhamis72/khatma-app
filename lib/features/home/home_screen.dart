@@ -1,14 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/settings/app_settings.dart';
+import '../../data/auth_service.dart';
 import '../../l10n/app_localizations.dart';
 import '../quran_index/quran_index_screen.dart';
 import '../settings/settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.settings});
+  const HomeScreen({super.key, required this.settings, required this.auth});
 
   final AppSettings settings;
+  final AuthService auth;
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +30,14 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (auth.displayName case final name?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Text(
+                  l10n.homeGreeting(name),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              ),
             _HomeCard(
               icon: Icons.groups_rounded,
               title: l10n.homeGroupKhatma,
@@ -49,7 +59,7 @@ class HomeScreen extends StatelessWidget {
             _HomeCard(
               icon: Icons.settings_rounded,
               title: l10n.homeSettings,
-              onTap: () => open(SettingsScreen(settings: settings)),
+              onTap: () => open(SettingsScreen(settings: settings, auth: auth)),
             ),
           ],
         ),

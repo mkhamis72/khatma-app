@@ -4,16 +4,20 @@ import 'package:khatma/core/settings/app_settings.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'fakes/fake_auth.dart';
+
 void main() {
   late AppSettings settings;
+  late FakeAuthService auth;
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
     settings = await AppSettings.load();
+    auth = FakeAuthService(signedInAs: 'محمد');
   });
 
   testWidgets('home screen is Arabic and right-to-left', (tester) async {
-    await tester.pumpWidget(KhatmaApp(settings: settings));
+    await tester.pumpWidget(KhatmaApp(settings: settings, auth: auth));
     await tester.pumpAndSettle();
 
     expect(find.text('ختمة جماعية'), findsOneWidget);
@@ -22,7 +26,7 @@ void main() {
   });
 
   testWidgets('night mode and font size are saved', (tester) async {
-    await tester.pumpWidget(KhatmaApp(settings: settings));
+    await tester.pumpWidget(KhatmaApp(settings: settings, auth: auth));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('الإعدادات'));
@@ -39,10 +43,49 @@ void main() {
   });
 
   testWidgets('quarter index opens', (tester) async {
-    await tester.pumpWidget(KhatmaApp(settings: settings));
+    await tester.pumpWidget(KhatmaApp(settings: settings, auth: auth));
     await tester.pumpAndSettle();
     await tester.tap(find.text('فهرس الأجزاء والأرباع'));
     await tester.pumpAndSettle();
     expect(find.text('الجزء ١'), findsOneWidget);
+  });
+
+  testWidgets('new user signs in with just a name', (tester) async {
+    auth = FakeAuthService();
+    await tester.pumpWidget(KhatmaApp(settings: settings, auth: auth));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('يلا نبدأ'));
+    await tester.pumpAndSettle();
+    expect(find.text('اكتب اسمك الأول'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '  أم أحمد ');
+    await tester.tap(find.text('يلا نبدأ'));
+    await tester.pumpAndSettle();
+    expect(find.text('السلام عليكم يا أم أحمد'), findsOneWidget);
+  });
+
+  testWidgets('sign-in failure shows a clear message', (tester) async {
+    auth = FakeAuthService()..failNext = true;
+    await tester.pumpWidget(KhatmaApp(settings: settings, auth: auth));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'سعاد');
+    await tester.tap(find.text('يلا نبدأ'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('مشكلة في الاتصال'), findsOneWidget);
+  });
+
+  testWidgets('name can be edited from settings', (tester) async {
+    await tester.pumpWidget(KhatmaApp(settings: settings, auth: auth));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اسمك'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'محمد خميس');
+    await tester.tap(find.text('حفظ'));
+    await tester.pumpAndSettle();
+    expect(auth.displayName, 'محمد خميس');
+    expect(find.text('محمد خميس'), findsOneWidget);
   });
 }

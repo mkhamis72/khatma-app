@@ -20,5 +20,18 @@
   "fontSizeLargest": "Largest",
   "juzTitle": "Juz {number}",
   "quarterTitle": "Hizb {hizb} - quarter {quarter}",
-  "quarterStart": "{surah}, ayah {ayah} - page {page}"
+  "quarterStart": "{surah}, ayah {ayah} - page {page}",
+  "welcomeTitle": "Welcome to Khatma",
+  "welcomeSubtitle": "Complete the Quran alone or with family and friends",
+  "welcomeNameLabel": "What is your name?",
+  "welcomeNameHint": "The name your family and friends will see",
+  "welcomeNameRequired": "Please enter your name",
+  "welcomeContinue": "Let's start",
+  "welcomeGoogleLater": "You can link a Google account later without losing anything",
+  "errorNoConnection": "There is a connection problem. Please try again.",
+  "homeGreeting": "Peace be upon you, {name}",
+  "settingsYourName": "Your name",
+  "settingsEditName": "Edit name",
+  "save": "Save",
+  "cancel": "Cancel"
 }

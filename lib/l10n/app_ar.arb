@@ -19,9 +19,56 @@
   "fontSizeLarger": "أكبر",
   "fontSizeLargest": "الأكبر",
   "juzTitle": "الجزء {number}",
-  "@juzTitle": {"placeholders": {"number": {"type": "String"}}},
+  "@juzTitle": {
+    "placeholders": {
+      "number": {
+        "type": "String"
+      }
+    }
+  },
   "quarterTitle": "الحزب {hizb} - الربع {quarter}",
-  "@quarterTitle": {"placeholders": {"hizb": {"type": "String"}, "quarter": {"type": "String"}}},
+  "@quarterTitle": {
+    "placeholders": {
+      "hizb": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
   "quarterStart": "{surah}، آية {ayah} - صفحة {page}",
-  "@quarterStart": {"placeholders": {"surah": {"type": "String"}, "ayah": {"type": "String"}, "page": {"type": "String"}}}
+  "@quarterStart": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "ayah": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "welcomeTitle": "أهلًا بيك في ختمة",
+  "welcomeSubtitle": "اختم القرآن لوحدك أو مع عيلتك وأصحابك",
+  "welcomeNameLabel": "اسمك إيه؟",
+  "welcomeNameHint": "الاسم اللي هيظهر لأهلك وأصحابك",
+  "welcomeNameRequired": "اكتب اسمك الأول",
+  "welcomeContinue": "يلا نبدأ",
+  "welcomeGoogleLater": "تقدر تربط حساب جوجل بعدين من غير ما تخسر حاجة",
+  "errorNoConnection": "فيه مشكلة في الاتصال بالإنترنت. حاول تاني.",
+  "homeGreeting": "السلام عليكم يا {name}",
+  "@homeGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsYourName": "اسمك",
+  "settingsEditName": "تعديل الاسم",
+  "save": "حفظ",
+  "cancel": "إلغاء"
 }
