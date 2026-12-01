@@ -1,0 +1,106 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/settings/app_settings.dart';
+import '../../l10n/app_localizations.dart';
+import '../quran_index/quran_index_screen.dart';
+import '../settings/settings_screen.dart';
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key, required this.settings});
+
+  final AppSettings settings;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+
+    void comingSoon() => ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
+
+    void open(Widget screen) =>
+        Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => screen));
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.appTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            _HomeCard(
+              icon: Icons.groups_rounded,
+              title: l10n.homeGroupKhatma,
+              subtitle: l10n.homeGroupKhatmaHint,
+              onTap: comingSoon,
+            ),
+            _HomeCard(
+              icon: Icons.menu_book_rounded,
+              title: l10n.homeMyKhatma,
+              subtitle: l10n.homeMyKhatmaHint,
+              onTap: comingSoon,
+            ),
+            _HomeCard(
+              icon: Icons.format_list_numbered_rtl_rounded,
+              title: l10n.homeQuranIndex,
+              subtitle: l10n.homeQuranIndexHint,
+              onTap: () => open(const QuranIndexScreen()),
+            ),
+            _HomeCard(
+              icon: Icons.settings_rounded,
+              title: l10n.homeSettings,
+              onTap: () => open(SettingsScreen(settings: settings)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _HomeCard extends StatelessWidget {
+  const _HomeCard({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: 16),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Row(
+            children: [
+              Icon(icon, size: 44, color: theme.colorScheme.primary),
+              const SizedBox(width: 20),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(title, style: theme.textTheme.titleLarge),
+                    if (subtitle != null) ...[
+                      const SizedBox(height: 4),
+                      Text(subtitle!, style: theme.textTheme.bodyLarge),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
