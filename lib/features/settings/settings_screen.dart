@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/push/push_service.dart';
 import '../../core/reminders/reminder_service.dart';
 import '../../core/settings/app_settings.dart';
 import '../../data/auth_service.dart';
@@ -11,11 +12,13 @@ class SettingsScreen extends StatelessWidget {
     required this.settings,
     required this.auth,
     this.reminders = const NoReminders(),
+    this.push,
   });
 
   final AppSettings settings;
   final AuthService auth;
   final ReminderService reminders;
+  final PushService? push;
 
   Future<void> _setReminder(BuildContext context, bool on) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -81,6 +84,11 @@ class SettingsScreen extends StatelessWidget {
     );
     if (ok != true || !context.mounted) return;
     Navigator.of(context).popUntil((r) => r.isFirst);
+    try {
+      await push?.unregister();
+    } catch (_) {
+      // Signing out matters more than the phone's notifications.
+    }
     await auth.signOut();
   }
 

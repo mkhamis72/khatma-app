@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'app_services.dart';
 import 'core/backend/backend_config.dart';
+import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
 import 'data/auth_service.dart';
@@ -23,6 +24,7 @@ Future<void> main() async {
     publishableKey: BackendConfig.supabaseAnonKey,
   );
   final client = Supabase.instance.client;
+  final push = await FirebasePushService.create(client);
   runApp(
     KhatmaApp(
       services: AppServices(
@@ -34,6 +36,7 @@ Future<void> main() async {
         ),
         khatmas: SupabaseKhatmaRepository(client),
         reminders: reminders,
+        push: push,
         // Web invite links look like https://…/khatma-app/?code=ABC234
         inviteCode: Uri.base.queryParameters['code'],
       ),

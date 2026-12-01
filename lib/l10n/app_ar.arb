@@ -455,5 +455,6 @@
   "settingsReminder": "تذكير يومي بالقراية",
   "settingsReminderOffHint": "الموبايل يفكّرك كل يوم في نفس الميعاد",
   "settingsReminderTime": "ميعاد التذكير",
-  "settingsReminderDenied": "الإشعارات مقفولة للتطبيق. افتحها من إعدادات الموبايل وجرّب تاني."
+  "settingsReminderDenied": "الإشعارات مقفولة للتطبيق. افتحها من إعدادات الموبايل وجرّب تاني.",
+  "pushChannel": "أخبار الختمات"
 }

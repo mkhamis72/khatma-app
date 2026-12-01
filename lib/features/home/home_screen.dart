@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_services.dart';
 import '../../l10n/app_localizations.dart';
 import '../khatma/join_khatma_screen.dart';
+import '../khatma/khatma_screen.dart';
 import '../khatma/my_khatmas_screen.dart';
 import '../khatma/personal_khatma_screen.dart';
 import '../quran_index/quran_index_screen.dart';
@@ -23,6 +24,11 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
+    services.push.register().ignore();
+    services.push.openedKhatma.addListener(_openFromNotification);
+    WidgetsBinding.instance.addPostFrameCallback(
+      (_) => _openFromNotification(),
+    );
     // Opened from an invite link: go straight to joining.
     final code = services.pendingInviteCode.value;
     if (code != null && code.trim().isNotEmpty) {
@@ -37,6 +43,24 @@ class _HomeScreenState extends State<HomeScreen> {
         );
       });
     }
+  }
+
+  @override
+  void dispose() {
+    services.push.openedKhatma.removeListener(_openFromNotification);
+    super.dispose();
+  }
+
+  /// A tapped notification opens its khatma.
+  void _openFromNotification() {
+    final id = services.push.openedKhatma.value;
+    if (id == null || !mounted) return;
+    services.push.openedKhatma.value = null;
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => KhatmaScreen(services: services, khatmaId: id),
+      ),
+    );
   }
 
   @override
@@ -88,6 +112,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   settings: services.settings,
                   auth: auth,
                   reminders: services.reminders,
+                  push: services.push,
                 ),
               ),
             ),

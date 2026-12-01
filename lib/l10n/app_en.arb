@@ -173,5 +173,6 @@
   "settingsReminder": "Daily reading reminder",
   "settingsReminderOffHint": "Your phone reminds you at the same time every day",
   "settingsReminderTime": "Reminder time",
-  "settingsReminderDenied": "Notifications are turned off for the app. Turn them on in your phone settings and try again."
+  "settingsReminderDenied": "Notifications are turned off for the app. Turn them on in your phone settings and try again.",
+  "pushChannel": "Khatma updates"
 }

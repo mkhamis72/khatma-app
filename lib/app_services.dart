@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
 import 'data/auth_service.dart';
@@ -12,13 +13,16 @@ class AppServices {
     required this.auth,
     required this.khatmas,
     this.reminders = const NoReminders(),
+    PushService? push,
     String? inviteCode,
-  }) : pendingInviteCode = ValueNotifier(inviteCode);
+  }) : push = push ?? NoPush(),
+       pendingInviteCode = ValueNotifier(inviteCode);
 
   final AppSettings settings;
   final AuthService auth;
   final KhatmaRepository khatmas;
   final ReminderService reminders;
+  final PushService push;
 
   /// An invite code from the link the app was opened with (web), waiting
   /// to be shown once the user is signed in.
