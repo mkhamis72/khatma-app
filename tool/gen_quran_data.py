@@ -11,6 +11,11 @@ import json
 import re
 import sys
 
+# Where quran-meta's page differs from the King Fahd Complex's own page
+# data (tool/gen_mushaf_data.py), the Complex wins: the in-app Mushaf shows
+# its pages.
+PAGE_FIXES = {(100, 9): 600}
+
 
 def main(src_path: str, out_path: str) -> None:
     src = open(src_path, encoding="utf-8").read()
@@ -53,7 +58,8 @@ def main(src_path: str, out_path: str) -> None:
     ]
     for q in range(1, 241):
         s, a = to_surah_ayah(quarters[q])
-        out.append(f"  ({s}, {a}, {page_of(quarters[q])}),")
+        page = PAGE_FIXES.get((s, a), page_of(quarters[q]))
+        out.append(f"  ({s}, {a}, {page}),")
     out += ["];", "", "/// Surah names (with tashkeel) and ayah counts, indexed 0..113.",
             "const List<(String, int)> kSurahs = ["]
     for i in range(1, 115):

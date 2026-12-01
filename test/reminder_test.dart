@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:khatma/app.dart';
 import 'package:khatma/app_services.dart';
 import 'package:khatma/core/settings/app_settings.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fakes/fake_auth.dart';
@@ -30,6 +31,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('الإعدادات'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
   }
@@ -77,6 +83,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('الإعدادات'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
 

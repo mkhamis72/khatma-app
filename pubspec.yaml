@@ -32,6 +32,11 @@ flutter:
   uses-material-design: true
   generate: true
 
+  # The Mushaf text: King Fahd Complex Hafs text with the printed Madani
+  # page and line breaks (see tool/gen_mushaf_data.py).
+  assets:
+    - assets/quran/hafs_pages.json
+
   # Noto Naskh Arabic (SIL Open Font License, see assets/fonts/OFL.txt):
   # clear Arabic letters on every phone and in every browser.
   fonts:
@@ -40,3 +45,8 @@ flutter:
         - asset: assets/fonts/NotoNaskhArabic-Regular.ttf
         - asset: assets/fonts/NotoNaskhArabic-Bold.ttf
           weight: 700
+    # King Fahd Complex Uthmanic Hafs font v3.0, unmodified (free to use and
+    # distribute; see assets/fonts/KFGQPC-LICENSE.txt).
+    - family: UthmanicHafs
+      fonts:
+        - asset: assets/fonts/UthmanicHafs-v3.0.ttf

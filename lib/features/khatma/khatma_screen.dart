@@ -11,6 +11,8 @@ import '../../domain/khatma/division_unit.dart';
 import '../../domain/khatma/khatma.dart';
 import '../../domain/khatma/quarter_range.dart';
 import '../../domain/quran/quran.dart';
+import '../../domain/quran/reading_tracker.dart';
+import '../mushaf/mushaf_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'completion_screen.dart';
 import 'labels.dart';
@@ -235,8 +237,23 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
         onSetRead: (quarters, read) =>
             _act(() => _repo.setRead(claim.id, quarters, read)),
         onRelease: () => _act(() => _repo.unclaim(claim.id)),
+        onOpenMushaf: () => _openMushaf(claim),
       ),
     );
+  }
+
+  /// Reads the share in the Mushaf; quarters are marked as pages turn.
+  Future<void> _openMushaf(Claim claim) async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MushafScreen(
+          settings: widget.services.settings,
+          tracker: ReadingTracker(claim.range, alreadyRead: claim.readQuarters),
+          onRead: (quarters, read) => _repo.setRead(claim.id, quarters, read),
+        ),
+      ),
+    );
+    await _load();
   }
 
   @override
@@ -697,6 +714,7 @@ class _ReadingSheet extends StatefulWidget {
     required this.ownerName,
     required this.onSetRead,
     required this.onRelease,
+    required this.onOpenMushaf,
   });
 
   final KhatmaDetails details;
@@ -704,6 +722,7 @@ class _ReadingSheet extends StatefulWidget {
   final String ownerName;
   final Future<void> Function(Iterable<int> quarters, bool read) onSetRead;
   final Future<void> Function() onRelease;
+  final VoidCallback onOpenMushaf;
 
   @override
   State<_ReadingSheet> createState() => _ReadingSheetState();
@@ -764,7 +783,18 @@ class _ReadingSheetState extends State<_ReadingSheet> {
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: 12),
-          FilledButton.icon(
+          if (!allRead) ...[
+            FilledButton.icon(
+              onPressed: () {
+                Navigator.of(context).pop();
+                widget.onOpenMushaf();
+              },
+              icon: const Icon(Icons.menu_book_rounded),
+              label: Text(l10n.readingOpenMushaf),
+            ),
+            const SizedBox(height: 8),
+          ],
+          OutlinedButton.icon(
             onPressed: () => _set(range.quarters, !allRead),
             icon: Icon(allRead ? Icons.undo_rounded : Icons.done_all_rounded),
             label: Text(allRead ? l10n.readingUnmarkAll : l10n.readingMarkAll),

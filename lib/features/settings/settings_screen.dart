@@ -237,6 +237,15 @@ class SettingsScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.info_outline_rounded, size: 32),
+              title: Text(
+                l10n.settingsMushafSource,
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(l10n.settingsMushafSourceText),
+            ),
           ],
         ),
       ),
