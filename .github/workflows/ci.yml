@@ -114,6 +114,10 @@ jobs:
   smoke:
     needs: build
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        api-level: [34, 36]
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -125,12 +129,12 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 34
+          api-level: ${{ matrix.api-level }}
           arch: x86_64
           target: google_apis
           disable-animations: true
           script: |
-            adb install -r khatma-${{ github.run_number }}.apk
+            adb install -r khatma-${{ github.run_number }}.apk 2>&1 | tee install.txt
             adb logcat -c
             adb shell monkey -p com.khatmaapp.khatma -c android.intent.category.LAUNCHER 1
             sleep 30
@@ -140,7 +144,7 @@ jobs:
       - if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: smoke-logcat-${{ github.run_number }}
+          name: smoke-logcat-${{ matrix.api-level }}-${{ github.run_number }}
           path: logcat.txt
 
   # The web version, for iPhones and anyone without the Android app.
