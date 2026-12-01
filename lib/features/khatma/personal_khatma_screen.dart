@@ -1,0 +1,290 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../app_services.dart';
+import '../../domain/khatma/daily_plan.dart';
+import '../../domain/khatma/khatma.dart';
+import '../../domain/khatma/quarter_range.dart';
+import '../../l10n/app_localizations.dart';
+import 'completion_screen.dart';
+import 'labels.dart';
+
+/// A personal khatma: pick a length, then read one portion a day.
+class PersonalKhatmaScreen extends StatefulWidget {
+  const PersonalKhatmaScreen({
+    super.key,
+    required this.services,
+    this.clock = DateTime.now,
+  });
+
+  final AppServices services;
+
+  /// For tests.
+  final DateTime Function() clock;
+
+  @override
+  State<PersonalKhatmaScreen> createState() => _PersonalKhatmaScreenState();
+}
+
+class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
+  KhatmaDetails? _details;
+  bool _loading = true;
+  bool _busy = false;
+  Object? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final d = await widget.services.khatmas.myPersonalKhatma();
+      if (!mounted) return;
+      setState(() {
+        _details = d;
+        _loading = false;
+        _error = null;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _loading = false;
+          _error = e;
+        });
+      }
+    }
+  }
+
+  Future<void> _run(Future<void> Function() action) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    setState(() => _busy = true);
+    try {
+      await action();
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
+    }
+    await _load();
+    if (mounted) setState(() => _busy = false);
+  }
+
+  Future<void> _start(int days) => _run(() async {
+    final title = AppLocalizations.of(context).personalDefaultTitle;
+    await widget.services.khatmas.createPersonal(title: title, days: days);
+  });
+
+  Future<void> _markRead(
+    KhatmaDetails d,
+    ({int first, int last}) portion,
+  ) async {
+    final claim = d.claims.single;
+    await _run(
+      () => widget.services.khatmas.setRead(
+        claim.id,
+        QuarterRange(portion.first, portion.last).quarters,
+        true,
+      ),
+    );
+    final after = _details;
+    if (after == null && mounted) {
+      // Finished: the database closed the khatma.
+      await Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CompletionScreen(
+            khatma: d.khatma,
+            round: CompletedRound(
+              round: 1,
+              completedAt: widget.clock(),
+              participants: 1,
+            ),
+          ),
+        ),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final d = _details;
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.personalTitle)),
+      body: SafeArea(
+        child: _loading
+            ? const Center(child: CircularProgressIndicator())
+            : _error != null
+            ? Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(l10n.errorNoConnection),
+                    TextButton(onPressed: _load, child: Text(l10n.retry)),
+                  ],
+                ),
+              )
+            : d == null
+            ? _StartView(busy: _busy, onStart: _start)
+            : _PlanView(
+                details: d,
+                today: widget.clock(),
+                busy: _busy,
+                onRead: (p) => _markRead(d, p),
+              ),
+      ),
+    );
+  }
+}
+
+class _StartView extends StatelessWidget {
+  const _StartView({required this.busy, required this.onStart});
+
+  final bool busy;
+  final ValueChanged<int> onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        Text(l10n.personalStartTitle, style: theme.textTheme.headlineSmall),
+        const SizedBox(height: 8),
+        Text(l10n.personalStartHint, style: theme.textTheme.bodyLarge),
+        const SizedBox(height: 20),
+        for (final days in const [7, 10, 15, 30, 60])
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: OutlinedButton(
+              onPressed: busy ? null : () => onStart(days),
+              child: Text(
+                l10n.personalDays(n(days)),
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+class _PlanView extends StatelessWidget {
+  const _PlanView({
+    required this.details,
+    required this.today,
+    required this.busy,
+    required this.onRead,
+  });
+
+  final KhatmaDetails details;
+  final DateTime today;
+  final bool busy;
+  final ValueChanged<({int first, int last})> onRead;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final k = details.khatma;
+    final start = k.createdAt ?? today;
+    final days =
+        DateTime(
+          k.endsAt.year,
+          k.endsAt.month,
+          k.endsAt.day,
+        ).difference(DateTime(start.year, start.month, start.day)).inDays +
+        1;
+    final plan = dailyQuarterPlan(days.clamp(1, 240));
+    final status = PlanStatus(
+      plan: plan,
+      startDate: start,
+      today: today,
+      readQuarters: details.claims.firstOrNull?.readQuarters ?? const {},
+    );
+    final next = status.nextDay;
+
+    String portionLabel(({int first, int last}) p) => p.first == p.last
+        ? quarterLabel(l10n, p.first)
+        : l10n.claimRange(
+            quarterLabel(l10n, p.first),
+            quarterLabel(l10n, p.last),
+          );
+
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        LinearProgressIndicator(
+          value: details.quartersRead / 240,
+          minHeight: 12,
+          borderRadius: BorderRadius.circular(6),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          l10n.khatmaProgress(n(details.quartersRead), n(240)),
+          style: theme.textTheme.titleMedium,
+        ),
+        Text(
+          status.daysBehind > 0
+              ? l10n.personalBehind(n(status.daysBehind))
+              : l10n.personalOnTrack,
+        ),
+        const SizedBox(height: 16),
+        if (next == null)
+          Text(l10n.personalAllDone, style: theme.textTheme.headlineSmall)
+        else
+          Card(
+            color: theme.colorScheme.primaryContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    '${l10n.personalToday} · ${l10n.personalDayN(n(next + 1))}',
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    portionLabel(plan[next]),
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  Text(
+                    startsAt(l10n, plan[next].first),
+                    style: theme.textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: busy ? null : () => onRead(plan[next]),
+                    icon: const Icon(Icons.check_rounded),
+                    label: Text(
+                      l10n.personalReadToday,
+                      style: const TextStyle(fontSize: 20),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        const SizedBox(height: 24),
+        Text(l10n.personalPlan, style: theme.textTheme.titleLarge),
+        for (var i = 0; i < plan.length; i++)
+          ListTile(
+            leading: Icon(
+              status.isDayDone(i)
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked,
+              color: status.isDayDone(i) ? theme.colorScheme.primary : null,
+              size: 30,
+            ),
+            title: Text(
+              l10n.personalDayN(n(i + 1)),
+              style: theme.textTheme.titleMedium,
+            ),
+            subtitle: Text(portionLabel(plan[i])),
+            selected: i == status.todayIndex,
+          ),
+      ],
+    );
+  }
+}

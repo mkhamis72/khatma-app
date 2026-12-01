@@ -3,6 +3,8 @@ import 'quarter_range.dart';
 
 enum JoinMode { link, approval }
 
+enum KhatmaKind { group, individual }
+
 enum DedicationType { deceased, healing, intention }
 
 enum Recurrence { once, weekly, monthly, everyNDays }
@@ -48,6 +50,8 @@ class Khatma {
     required this.inviteCode,
     required this.isActive,
     this.isCompleted = false,
+    this.kind = KhatmaKind.group,
+    this.createdAt,
     this.recurrenceDays,
     this.dedicationType,
     this.dedicationName,
@@ -67,6 +71,9 @@ class Khatma {
 
   /// A one-time khatma whose 240 quarters have all been read.
   final bool isCompleted;
+
+  final KhatmaKind kind;
+  final DateTime? createdAt;
   final DedicationType? dedicationType;
   final String? dedicationName;
   final String? dedicationDua;

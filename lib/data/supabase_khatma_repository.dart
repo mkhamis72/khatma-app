@@ -43,6 +43,9 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
     round: r['round'] as int,
     inviteCode: r['invite_code'] as String,
     isActive: r['status'] == 'active',
+    isCompleted: r['status'] == 'completed',
+    kind: r['kind'] == 'individual' ? KhatmaKind.individual : KhatmaKind.group,
+    createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
     dedicationType: switch (r['dedication_type']) {
       final String t => DedicationType.values.byName(t),
       _ => null,
@@ -75,8 +78,9 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
   Future<List<KhatmaSummary>> myKhatmas() async {
     final rows = await _client
         .from('khatma_members')
-        .select('status, khatmas(*)')
+        .select('status, khatmas!inner(*)')
         .eq('user_id', _me)
+        .eq('khatmas.kind', 'group')
         .order('created_at', ascending: false);
     final khatmas = [
       for (final r in rows)
@@ -105,6 +109,56 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
           myStatus: status,
         ),
     ];
+  }
+
+  @override
+  Future<KhatmaDetails?> myPersonalKhatma() async {
+    final row = await _client
+        .from('khatmas')
+        .select('id')
+        .eq('kind', 'individual')
+        .eq('created_by', _me)
+        .eq('status', 'active')
+        .order('created_at', ascending: false)
+        .limit(1)
+        .maybeSingle();
+    if (row == null) return null;
+    return details(row['id'] as String);
+  }
+
+  @override
+  Future<String> createPersonal({
+    required String title,
+    required int days,
+  }) async {
+    final today = DateTime.now();
+    final end = DateTime(today.year, today.month, today.day + days - 1, 23, 59);
+    final row = await _client
+        .from('khatmas')
+        .insert({
+          'title': title,
+          'kind': 'individual',
+          'division_unit': 'quarter',
+          'join_mode': 'approval',
+          'ends_at': end.toUtc().toIso8601String(),
+        })
+        .select('id')
+        .single();
+    final id = row['id'] as String;
+    final me = await _client
+        .from('khatma_members')
+        .select('id')
+        .eq('khatma_id', id)
+        .eq('user_id', _me)
+        .single();
+    await _client.from('claims').insert({
+      'khatma_id': id,
+      'round': 1,
+      'member_id': me['id'],
+      'first_quarter': 1,
+      'last_quarter': 240,
+    });
+    return id;
   }
 
   @override

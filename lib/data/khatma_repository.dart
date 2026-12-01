@@ -8,7 +8,15 @@ class ShareTaken implements Exception {}
 /// Reads and writes khatmas. Screens depend on this interface so tests can
 /// run without a backend.
 abstract class KhatmaRepository {
+  /// Group khatmas the user belongs to.
   Future<List<KhatmaSummary>> myKhatmas();
+
+  /// The user's current personal khatma, if any.
+  Future<KhatmaDetails?> myPersonalKhatma();
+
+  /// Starts a personal khatma over [days] days, with the whole Quran as the
+  /// user's own share.
+  Future<String> createPersonal({required String title, required int days});
 
   Future<String> create(KhatmaDraft draft);
 

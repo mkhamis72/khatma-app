@@ -6,6 +6,7 @@ import 'package:khatma/domain/khatma/division_unit.dart';
 import 'package:khatma/domain/khatma/khatma.dart';
 import 'package:khatma/domain/khatma/quarter_range.dart';
 import 'package:khatma/features/khatma/khatma_screen.dart';
+import 'package:khatma/features/khatma/personal_khatma_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -275,5 +276,39 @@ void main() {
     expect(find.text('دعاء ختم القرآن'), findsNothing);
     expect(find.text('تمّت الختمة بحمد الله'), findsOneWidget);
     expect(find.text('اتقرأ ٢٤٠ من ٢٤٠ ربع'), findsOneWidget);
+  });
+
+  testWidgets('personal khatma: start a 30-day plan and read today', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => PersonalKhatmaScreen(
+          services: services,
+          clock: () => DateTime(2026, 12, 3, 10),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('٣٠ يوم'));
+    await tester.pumpAndSettle();
+    expect(find.text('ورد النهارده · اليوم ١'), findsOneWidget);
+    expect(find.textContaining('عليك ٢ يوم متأخر'), findsOneWidget);
+
+    await tester.tap(find.text('قرأت الورد ده'));
+    await tester.pumpAndSettle();
+    expect(find.text('ورد النهارده · اليوم ٢'), findsOneWidget);
+    expect(find.text('اتقرأ ٨ من ٢٤٠ ربع'), findsOneWidget);
+  });
+
+  testWidgets('group list does not show personal khatmas', (tester) async {
+    await repo.createPersonal(title: 'ختمتي', days: 30);
+    await pumpApp(tester);
+    await tester.tap(find.text('ختمة جماعية'));
+    await tester.pumpAndSettle();
+    expect(find.text('ختمتي'), findsNothing);
   });
 }

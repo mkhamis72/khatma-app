@@ -149,5 +149,18 @@
   "reopenHint": "Reopening keeps what was read with its reader; the rest becomes free for anyone to claim.",
   "reopenButton": "Reopen",
   "reopenProgress": "{read} of {total} quarters read",
-  "postponed": "New end date: {date}"
+  "postponed": "New end date: {date}",
+  "personalTitle": "My khatma",
+  "personalStartTitle": "Start a khatma for yourself",
+  "personalStartHint": "Choose how long it should take; the app splits the daily portion for you.",
+  "personalDays": "{n} days",
+  "personalStart": "Start",
+  "personalDefaultTitle": "My khatma",
+  "personalToday": "Today's portion",
+  "personalDayN": "Day {n}",
+  "personalReadToday": "I read this portion",
+  "personalAllDone": "You completed the khatma! May Allah accept it 🤲",
+  "personalBehind": "{n} days behind. No problem, continue from where you are",
+  "personalOnTrack": "On schedule, may Allah bless it",
+  "personalPlan": "The whole plan"
 }
