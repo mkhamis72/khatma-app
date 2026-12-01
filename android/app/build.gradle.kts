@@ -71,4 +71,9 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // With desugaring on, Flutter apps can crash at start on phones that
+    // ship window extensions (Samsung and others) unless WindowManager is
+    // bundled. See the flutter_local_notifications README.
+    implementation("androidx.window:window:1.5.1")
+    implementation("androidx.window:window-java:1.5.1")
 }
