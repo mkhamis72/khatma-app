@@ -1,14 +1,52 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/push/push_service.dart';
+import '../../core/reminders/reminder_service.dart';
 import '../../core/settings/app_settings.dart';
 import '../../data/auth_service.dart';
 import '../../l10n/app_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.settings, required this.auth});
+  const SettingsScreen({
+    super.key,
+    required this.settings,
+    required this.auth,
+    this.reminders = const NoReminders(),
+    this.push,
+  });
 
   final AppSettings settings;
   final AuthService auth;
+  final ReminderService reminders;
+  final PushService? push;
+
+  Future<void> _setReminder(BuildContext context, bool on) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final denied = AppLocalizations.of(context).settingsReminderDenied;
+    if (!on) {
+      settings.reminderMinutes = null;
+      await reminders.cancel();
+      return;
+    }
+    if (!await reminders.requestPermission()) {
+      messenger.showSnackBar(SnackBar(content: Text(denied)));
+      return;
+    }
+    await _schedule(AppSettings.defaultReminderMinutes);
+  }
+
+  Future<void> _pickReminderTime(BuildContext context, int minutes) async {
+    final time = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60),
+    );
+    if (time != null) await _schedule(time.hour * 60 + time.minute);
+  }
+
+  Future<void> _schedule(int minutes) async {
+    settings.reminderMinutes = minutes;
+    await reminders.scheduleDaily(minutes ~/ 60, minutes % 60);
+  }
 
   Future<void> _linkGoogle(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
@@ -46,6 +84,11 @@ class SettingsScreen extends StatelessWidget {
     );
     if (ok != true || !context.mounted) return;
     Navigator.of(context).popUntil((r) => r.isFirst);
+    try {
+      await push?.unregister();
+    } catch (_) {
+      // Signing out matters more than the phone's notifications.
+    }
     await auth.signOut();
   }
 
@@ -121,6 +164,33 @@ class SettingsScreen extends StatelessWidget {
                 ),
                 onTap: () => _signOut(context),
               ),
+            ],
+            if (reminders.supported) ...[
+              const Divider(),
+              SwitchListTile(
+                secondary: const Icon(Icons.alarm_rounded, size: 32),
+                title: Text(
+                  l10n.settingsReminder,
+                  style: theme.textTheme.titleLarge,
+                ),
+                subtitle: Text(l10n.settingsReminderOffHint),
+                value: settings.reminderMinutes != null,
+                onChanged: (v) => _setReminder(context, v),
+              ),
+              if (settings.reminderMinutes case final m?)
+                ListTile(
+                  leading: const Icon(Icons.schedule_rounded, size: 32),
+                  title: Text(
+                    l10n.settingsReminderTime,
+                    style: theme.textTheme.titleLarge,
+                  ),
+                  subtitle: Text(
+                    TimeOfDay(hour: m ~/ 60, minute: m % 60).format(context),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  trailing: const Icon(Icons.edit_rounded),
+                  onTap: () => _pickReminderTime(context, m),
+                ),
             ],
             const Divider(),
             SwitchListTile(

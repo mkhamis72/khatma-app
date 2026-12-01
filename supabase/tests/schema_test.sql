@@ -245,5 +245,65 @@ select pg_temp.expect((select count(*) from preview_khatma(' aob ic2')) = 1,
 update khatmas set ends_at = ends_at + interval '3 days' where id = '11111111-1111-1111-1111-111111111111';
 select pg_temp.expect(true, 'admin postpones');
 
+-- Push tokens: each user registers their own; a phone moves to whoever
+-- signs in on it.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select register_push_token('phone-1');
+select pg_temp.expect((select count(*) from push_tokens) = 1, 'token registered');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select register_push_token('phone-1');
+select register_push_token('phone-2');
+select pg_temp.expect((select count(*) from push_tokens) = 2, 'token moved to the new user');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect((select count(*) from push_tokens) = 0, 'old user no longer has it');
+select pg_temp.expect_error('select * from notifications', 'users cannot read the outbox');
+select pg_temp.expect_error('select * from take_notifications()', 'users cannot take notifications');
+select pg_temp.expect_error('select notify_deadlines()', 'users cannot run the deadline check');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+
 reset role;
+select pg_temp.expect(
+  (select count(*) from notifications
+   where khatma_id = '44444444-4444-4444-4444-444444444444' and title = 'طلب انضمام'
+     and user_id = '00000000-0000-0000-0000-00000000000a') = 1,
+  'join request goes to the admin');
+select pg_temp.expect(
+  (select count(*) from notifications
+   where khatma_id = '44444444-4444-4444-4444-444444444444' and title = 'اتقبلت في الختمة'
+     and user_id = '00000000-0000-0000-0000-00000000000c') = 1,
+  'approval goes to the person who asked');
+select pg_temp.expect(
+  not exists (select 1 from notifications n join khatma_members m
+              on m.khatma_id = n.khatma_id and m.user_id = n.user_id
+              where n.title = 'طلب انضمام' and m.role = 'member'),
+  'join requests go to admins only');
+select pg_temp.expect(
+  (select count(*) from notifications
+   where khatma_id = '77777777-7777-7777-7777-777777777777' and title like 'الحمد لله%') >= 1,
+  'completion goes to the members');
+select pg_temp.expect((select count(*) from net.calls) >= 1, 'queued notifications wake the function');
+select pg_temp.expect(exists (select 1 from cron.jobs where name = 'khatma-deadlines'),
+  'deadline check is scheduled');
+
+-- Deadline: once per end date, again after postponing.
+-- Runs from cron, where nobody is signed in.
+select set_config('request.jwt.claim.sub', '', false);
+update khatmas set ends_at = now() + interval '1 day' where id = '44444444-4444-4444-4444-444444444444';
+select pg_temp.expect(notify_deadlines() >= 1, 'deadline check finds the khatma');
+select pg_temp.expect(
+  (select count(*) from notifications
+   where khatma_id = '44444444-4444-4444-4444-444444444444' and title = 'باقي أقل من يومين'
+     and user_id = '00000000-0000-0000-0000-00000000000a') = 1,
+  'admin hears the deadline is near');
+select pg_temp.expect(notify_deadlines() = 0, 'no second deadline message');
+update khatmas set ends_at = now() + interval '40 hours' where id = '44444444-4444-4444-4444-444444444444';
+select pg_temp.expect(notify_deadlines() = 1, 'postponing re-arms the deadline message');
+
+-- The function takes each notification once, with the user's phones.
+select pg_temp.expect(
+  (select tokens from take_notifications()
+   where user_id = '00000000-0000-0000-0000-00000000000c' limit 1) = '{phone-1,phone-2}',
+  'taken with the user''s tokens');
+select pg_temp.expect((select count(*) from take_notifications()) = 0, 'nothing is taken twice');
+
 \echo ALL SCHEMA TESTS PASSED

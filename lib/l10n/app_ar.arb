@@ -448,5 +448,13 @@
       }
     }
   },
-  "copiedToShare": "اتنسخت الرسالة. افتح واتساب والصقها."
+  "copiedToShare": "اتنسخت الرسالة. افتح واتساب والصقها.",
+  "reminderTitle": "وقت وردك من القرآن",
+  "reminderBody": "افتح التطبيق وكمّل قرايتك النهارده",
+  "reminderChannel": "تذكير القراية اليومي",
+  "settingsReminder": "تذكير يومي بالقراية",
+  "settingsReminderOffHint": "الموبايل يفكّرك كل يوم في نفس الميعاد",
+  "settingsReminderTime": "ميعاد التذكير",
+  "settingsReminderDenied": "الإشعارات مقفولة للتطبيق. افتحها من إعدادات الموبايل وجرّب تاني.",
+  "pushChannel": "أخبار الختمات"
 }
