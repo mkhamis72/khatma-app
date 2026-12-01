@@ -174,5 +174,18 @@
   "settingsReminderOffHint": "Your phone reminds you at the same time every day",
   "settingsReminderTime": "Reminder time",
   "settingsReminderDenied": "Notifications are turned off for the app. Turn them on in your phone settings and try again.",
-  "pushChannel": "Khatma updates"
+  "pushChannel": "Khatma updates",
+  "mushafTitle": "Mushaf",
+  "mushafSurah": "Surah {name}",
+  "mushafPrintedLines": "Printed page layout",
+  "mushafLargeText": "Large text",
+  "mushafMarkedRead": "Marked {unit} as read",
+  "undo": "Undo",
+  "mushafFinishShare": "I finished my share",
+  "mushafShareDone": "You finished your share. May Allah accept it",
+  "readingOpenMushaf": "Read in the Mushaf",
+  "homeMushaf": "Mushaf",
+  "homeMushafHint": "Continue where you stopped",
+  "settingsMushafSource": "Mushaf source",
+  "settingsMushafSourceText": "Quran text and the Uthmanic Hafs font (v3.0) by the King Fahd Glorious Quran Printing Complex, Madinah, with the Madani page and line layout. Data compiled by quran.ws (CC BY 4.0)."
 }
