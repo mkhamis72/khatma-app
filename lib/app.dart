@@ -1,17 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'core/settings/app_settings.dart';
+import 'app_services.dart';
 import 'core/theme/app_theme.dart';
+import 'features/auth/welcome_screen.dart';
 import 'features/home/home_screen.dart';
 import 'l10n/app_localizations.dart';
 
 class KhatmaApp extends StatelessWidget {
-  const KhatmaApp({super.key, required this.settings});
+  const KhatmaApp({super.key, required this.services});
 
-  final AppSettings settings;
+  final AppServices services;
 
   @override
   Widget build(BuildContext context) {
+    final settings = services.settings;
+    final auth = services.auth;
     return ListenableBuilder(
       listenable: settings,
       builder: (context, _) => MaterialApp(
@@ -36,7 +39,12 @@ class KhatmaApp extends StatelessWidget {
             child: child!,
           );
         },
-        home: HomeScreen(settings: settings),
+        home: ListenableBuilder(
+          listenable: auth,
+          builder: (context, _) => auth.isSignedIn
+              ? HomeScreen(services: services)
+              : WelcomeScreen(auth: auth),
+        ),
       ),
     );
   }

@@ -3,7 +3,7 @@
 Quran khatma app for individuals and family groups. Arabic first, built for
 older users: large text, big buttons, few steps.
 
-- **Stack:** Flutter (Android first, iOS later), Supabase + FCM (coming next).
+- **Stack:** Flutter (Android first, iOS later), Supabase (Auth, Postgres, Realtime) + FCM (coming).
 - **Mushaf:** King Fahd Complex Madani Mushaf, Hafs, 604 pages.
 
 ## Install the test build
@@ -25,6 +25,9 @@ lib/
   domain/khatma/            Division units, claim rules, daily plans
   features/                 Screens
   l10n/                     Arabic (template) and English strings
+  data/                     Backend access (Supabase) behind interfaces
+supabase/migrations/        Database schema, row level security, RPCs
+supabase/tests/             Schema tests on plain Postgres (run.sh)
 tool/gen_quran_data.py      Regenerates lib/domain/quran/quran_data.dart
 ```
 
@@ -36,10 +39,20 @@ tool/gen_quran_data.py      Regenerates lib/domain/quran/quran_data.dart
   shares can be unequal, and shares never overlap
   (`lib/domain/khatma/claims.dart`).
 
+## Backend
+
+Setup steps for the Supabase project: [docs/supabase-setup.md](docs/supabase-setup.md).
+
+The database enforces the khatma rules itself: shares cover whole units,
+never overlap (exclusion constraint), and row level security limits each
+user to their own khatmas. Admins can claim and log for members without
+the app. Joining goes through `preview_khatma(code)` and `join_khatma(code)`.
+
 ## Develop
 
 ```
 flutter pub get   # also generates localizations
 flutter analyze
 flutter test
+supabase/tests/run.sh   # needs a local Postgres 16 (PG* env vars)
 ```

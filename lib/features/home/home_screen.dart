@@ -1,18 +1,20 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../../core/settings/app_settings.dart';
+import '../../app_services.dart';
 import '../../l10n/app_localizations.dart';
+import '../khatma/my_khatmas_screen.dart';
 import '../quran_index/quran_index_screen.dart';
 import '../settings/settings_screen.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.settings});
+  const HomeScreen({super.key, required this.services});
 
-  final AppSettings settings;
+  final AppServices services;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    final auth = services.auth;
 
     void comingSoon() => ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
@@ -28,11 +30,19 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (auth.displayName case final name?)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Text(
+                  l10n.homeGreeting(name),
+                  style: Theme.of(context).textTheme.headlineSmall,
+                ),
+              ),
             _HomeCard(
               icon: Icons.groups_rounded,
               title: l10n.homeGroupKhatma,
               subtitle: l10n.homeGroupKhatmaHint,
-              onTap: comingSoon,
+              onTap: () => open(MyKhatmasScreen(services: services)),
             ),
             _HomeCard(
               icon: Icons.menu_book_rounded,
@@ -49,7 +59,8 @@ class HomeScreen extends StatelessWidget {
             _HomeCard(
               icon: Icons.settings_rounded,
               title: l10n.homeSettings,
-              onTap: () => open(SettingsScreen(settings: settings)),
+              onTap: () =>
+                  open(SettingsScreen(settings: services.settings, auth: auth)),
             ),
           ],
         ),

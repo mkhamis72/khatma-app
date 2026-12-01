@@ -13,6 +13,23 @@ env:
   FLUTTER_VERSION: 3.50.1
 
 jobs:
+  schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+    steps:
+      - uses: actions/checkout@v5
+      - run: supabase/tests/run.sh
+
   build:
     runs-on: ubuntu-latest
     permissions:

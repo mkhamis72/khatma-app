@@ -1,12 +1,31 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/settings/app_settings.dart';
+import '../../data/auth_service.dart';
 import '../../l10n/app_localizations.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.settings});
+  const SettingsScreen({super.key, required this.settings, required this.auth});
 
   final AppSettings settings;
+  final AuthService auth;
+
+  Future<void> _editName(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (context) => _NameDialog(initial: auth.displayName ?? ''),
+    );
+    if (name == null || name.isEmpty || !context.mounted) return;
+    try {
+      await auth.updateDisplayName(name);
+    } catch (_) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,10 +41,21 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.settingsTitle)),
       body: ListenableBuilder(
-        listenable: settings,
+        listenable: Listenable.merge([settings, auth]),
         builder: (context, _) => ListView(
           padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
+            ListTile(
+              leading: const Icon(Icons.person_rounded, size: 32),
+              title: Text(
+                l10n.settingsYourName,
+                style: theme.textTheme.titleLarge,
+              ),
+              subtitle: Text(auth.displayName ?? ''),
+              trailing: const Icon(Icons.edit_rounded),
+              onTap: () => _editName(context),
+            ),
+            const Divider(),
             SwitchListTile(
               secondary: const Icon(Icons.dark_mode_rounded, size: 32),
               title: Text(
@@ -73,6 +103,49 @@ class SettingsScreen extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final _controller = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.settingsEditName),
+      content: TextField(
+        controller: _controller,
+        autofocus: true,
+        maxLength: 60,
+        style: Theme.of(context).textTheme.titleLarge,
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(context, _controller.text.trim()),
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }

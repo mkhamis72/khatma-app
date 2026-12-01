@@ -1,10 +1,28 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
+import 'app_services.dart';
+import 'core/backend/backend_config.dart';
 import 'core/settings/app_settings.dart';
+import 'data/auth_service.dart';
+import 'data/supabase_khatma_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final settings = await AppSettings.load();
-  runApp(KhatmaApp(settings: settings));
+  await Supabase.initialize(
+    url: BackendConfig.supabaseUrl,
+    publishableKey: BackendConfig.supabaseAnonKey,
+  );
+  final client = Supabase.instance.client;
+  runApp(
+    KhatmaApp(
+      services: AppServices(
+        settings: settings,
+        auth: SupabaseAuthService(client),
+        khatmas: SupabaseKhatmaRepository(client),
+      ),
+    ),
+  );
 }
