@@ -91,6 +91,7 @@
   "halfFirst": "1",
   "halfSecond": "2",
   "unitLabelQuarter": "Hizb {hizb} - quarter {quarter}",
+  "unitInJuz": "Juz {juz} - {label}",
   "unitStartsAt": "From {surah} ayah {ayah} - page {page}",
   "unitFree": "Free",
   "unitMine": "Yours",
