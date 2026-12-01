@@ -359,4 +359,29 @@ void main() {
       expect(find.text('محمد'), findsNothing);
     },
   );
+
+  testWidgets('opening an invite link goes straight to the khatma preview', (
+    tester,
+  ) async {
+    final other = FakeKhatmaRepository(myUserId: 'owner');
+    await other.create(
+      KhatmaDraft(
+        title: 'ختمة من لينك',
+        unit: DivisionUnit.juz,
+        endsAt: DateTime(2030),
+      ),
+    );
+    repo.khatmas.addAll(other.khatmas);
+    repo.members.addAll(other.members);
+    repo.claims.addAll(other.claims);
+    services = AppServices(
+      settings: services.settings,
+      auth: services.auth,
+      khatmas: repo,
+      inviteCode: 'abc123',
+    );
+    await pumpApp(tester);
+    expect(find.text('ختمة من لينك'), findsOneWidget);
+    expect(find.text('انضم للختمة'), findsOneWidget);
+  });
 }

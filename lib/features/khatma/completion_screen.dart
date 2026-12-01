@@ -5,6 +5,7 @@ import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../../core/utils/share.dart';
 import '../../domain/khatma/khatma.dart';
 import '../../l10n/app_localizations.dart';
 import 'labels.dart';
@@ -60,8 +61,10 @@ class _CompletionScreenState extends State<CompletionScreen> {
         ),
       );
     } catch (_) {
-      // Fall back to text only.
-      await SharePlus.instance.share(ShareParams(text: _shareText(l10n)));
+      // Fall back to text only (or copying it, in browsers without sharing).
+      if (mounted) {
+        await shareOrCopy(context, ShareParams(text: _shareText(l10n)));
+      }
     } finally {
       if (mounted) setState(() => _sharing = false);
     }

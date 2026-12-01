@@ -17,6 +17,7 @@ abstract final class AppTheme {
     const minTap = Size(64, 64);
     return ThemeData(
       colorScheme: scheme,
+      fontFamily: 'NotoNaskhArabic',
       visualDensity: VisualDensity.comfortable,
       materialTapTargetSize: MaterialTapTargetSize.padded,
       appBarTheme: const AppBarTheme(centerTitle: true),

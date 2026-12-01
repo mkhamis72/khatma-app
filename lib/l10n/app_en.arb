@@ -24,7 +24,7 @@
   "welcomeTitle": "Welcome to Khatma",
   "welcomeSubtitle": "Complete the Quran alone or with family and friends",
   "welcomeNameLabel": "What is your name?",
-  "welcomeNameHint": "The name your family and friends will see",
+  "welcomeNameHint": "e.g. Umm Ahmed",
   "welcomeNameRequired": "Please enter your name",
   "welcomeContinue": "Let's start",
   "welcomeGoogleLater": "You can link a Google account later without losing anything",
@@ -83,7 +83,7 @@
   "joinPending": "Request sent. The admin will approve it soon.",
   "khatmaInvite": "Invite",
   "khatmaMembers": "Participants",
-  "inviteMessage": "Join me in the khatma \"{title}\"{dedication}\n\n1. Get the Khatma app: {link}\n2. Tap \"Join with a code\" and enter: {code}",
+  "inviteMessage": "Join me in the khatma \"{title}\"{dedication}\n\nOpen this link to join: {webLink}\n\nWith the Khatma Android app ({appLink}): tap \"Join with a code\" and enter {code}",
   "inviteCode": "Khatma code: {code}",
   "unitLabelJuz": "Juz {n}",
   "unitLabelHizb": "Hizb {n}",
@@ -164,5 +164,6 @@
   "personalOnTrack": "On schedule, may Allah bless it",
   "personalPlan": "The whole plan",
   "cancelClaim": "Cancel",
-  "cancelClaimConfirm": "Cancel your claim on {unit}?"
+  "cancelClaimConfirm": "Cancel your claim on {unit}?",
+  "copiedToShare": "Message copied. Open WhatsApp and paste it."
 }

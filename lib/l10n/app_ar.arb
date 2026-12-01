@@ -54,7 +54,7 @@
   "welcomeTitle": "أهلًا بيك في ختمة",
   "welcomeSubtitle": "اختم القرآن لوحدك أو مع عيلتك وأصحابك",
   "welcomeNameLabel": "اسمك إيه؟",
-  "welcomeNameHint": "الاسم اللي هيظهر لأهلك وأصحابك",
+  "welcomeNameHint": "مثلًا: أم أحمد",
   "welcomeNameRequired": "اكتب اسمك الأول",
   "welcomeContinue": "يلا نبدأ",
   "welcomeGoogleLater": "تقدر تربط حساب جوجل بعدين من غير ما تخسر حاجة",
@@ -165,7 +165,7 @@
   "joinPending": "طلبك اتبعت. المشرف هيوافق عليه قريب إن شاء الله.",
   "khatmaInvite": "ادعُ حد",
   "khatmaMembers": "المشاركين",
-  "inviteMessage": "السلام عليكم 🌿\nشاركني في ختمة «{title}»{dedication}\n\n١. نزّل تطبيق ختمة: {link}\n٢. اضغط «انضم بكود» واكتب الكود: {code}",
+  "inviteMessage": "السلام عليكم 🌿\nشاركني في ختمة «{title}»{dedication}\n\nافتح اللينك ده وانضم: {webLink}\n\nولو معاك تطبيق ختمة على أندرويد ({appLink}): اضغط «انضم بكود» واكتب {code}",
   "@inviteMessage": {
     "placeholders": {
       "title": {
@@ -174,7 +174,10 @@
       "dedication": {
         "type": "String"
       },
-      "link": {
+      "webLink": {
+        "type": "String"
+      },
+      "appLink": {
         "type": "String"
       },
       "code": {
@@ -436,5 +439,6 @@
         "type": "String"
       }
     }
-  }
+  },
+  "copiedToShare": "اتنسخت الرسالة. افتح واتساب والصقها."
 }

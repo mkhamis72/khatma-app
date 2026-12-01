@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app_services.dart';
+import '../../core/backend/backend_config.dart';
+import '../../core/utils/share.dart';
 import '../../data/khatma_repository.dart';
 import '../../domain/khatma/division_unit.dart';
 import '../../domain/khatma/khatma.dart';
@@ -13,10 +15,6 @@ import '../../l10n/app_localizations.dart';
 import 'completion_screen.dart';
 import 'labels.dart';
 import 'members_screen.dart';
-
-/// Where testers download the app from, used in invite messages.
-const kAppDownloadLink =
-    'https://github.com/mkhamis72/khatma-app/releases/latest';
 
 /// One khatma: dedication, progress, and every unit with who has it.
 class KhatmaScreen extends StatefulWidget {
@@ -184,12 +182,17 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
     final l10n = AppLocalizations.of(context);
     final k = d.khatma;
     final dedication = dedicationLine(l10n, k.dedicationType, k.dedicationName);
-    SharePlus.instance.share(
+    final link = Uri.parse(BackendConfig.webAppUrl)
+        .replace(queryParameters: {'code': k.inviteCode})
+        .toString();
+    shareOrCopy(
+      context,
       ShareParams(
         text: l10n.inviteMessage(
           k.title,
           dedication == null ? '' : ' $dedication',
-          kAppDownloadLink,
+          link,
+          BackendConfig.androidDownloadUrl,
           k.inviteCode,
         ),
       ),

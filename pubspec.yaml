@@ -26,3 +26,12 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+
+  # Noto Naskh Arabic (SIL Open Font License, see assets/fonts/OFL.txt):
+  # clear Arabic letters on every phone and in every browser.
+  fonts:
+    - family: NotoNaskhArabic
+      fonts:
+        - asset: assets/fonts/NotoNaskhArabic-Regular.ttf
+        - asset: assets/fonts/NotoNaskhArabic-Bold.ttf
+          weight: 700

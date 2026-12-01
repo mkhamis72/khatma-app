@@ -2,15 +2,42 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
 import '../../l10n/app_localizations.dart';
+import '../khatma/join_khatma_screen.dart';
 import '../khatma/my_khatmas_screen.dart';
 import '../khatma/personal_khatma_screen.dart';
 import '../quran_index/quran_index_screen.dart';
 import '../settings/settings_screen.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key, required this.services});
 
   final AppServices services;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  AppServices get services => widget.services;
+
+  @override
+  void initState() {
+    super.initState();
+    // Opened from an invite link: go straight to joining.
+    final code = services.pendingInviteCode.value;
+    if (code != null && code.trim().isNotEmpty) {
+      services.pendingInviteCode.value = null;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                JoinKhatmaScreen(services: services, initialCode: code),
+          ),
+        );
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
