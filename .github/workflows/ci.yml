@@ -188,7 +188,7 @@ jobs:
       contents: write
     strategy:
       matrix:
-        variant: [releasekey, coreonly, noc2dm]
+        variant: [fcm16, fcm15, nomsgmanifest]
     steps:
       - uses: actions/checkout@v5
         with:

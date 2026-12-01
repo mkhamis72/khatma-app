@@ -35,6 +35,38 @@ def stub_push(t):
 if variant == 'releasekey':
     sys.exit(0)  # full app; CI signs it with a new non-debug key
 
+OLD = {'fcm16': ('^4.0.0', '^16.0.0'), 'fcm15': ('^3.6.0', '^15.1.0')}
+if variant in OLD:
+    core, msg = OLD[variant]
+    edit('pubspec.yaml', lambda t: t.replace('firebase_core: ^5.2.0', 'firebase_core: ' + core)
+         .replace('firebase_messaging: ^17.1.0', 'firebase_messaging: ' + msg))
+    sys.exit(0)
+
+if variant == 'nomsgmanifest':
+    # Full app code, but none of firebase_messaging's manifest entries.
+    def remove(t):
+        t = t.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
+                      '<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n'
+                      '    xmlns:tools="http://schemas.android.com/tools">')
+        perms = ''.join(f'<uses-permission android:name="{n}" tools:node="remove" />\n' for n in (
+            'com.google.android.c2dm.permission.RECEIVE', 'android.permission.WAKE_LOCK',
+            'android.permission.ACCESS_NETWORK_STATE'))
+        t = t.replace('<application', perms + '    <application', 1)
+        rm = ''.join(f'<{k} android:name="{n}" tools:node="remove" />\n' for k, n in (
+            ('receiver', 'io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingReceiver'),
+            ('receiver', 'com.google.firebase.iid.FirebaseInstanceIdReceiver'),
+            ('service', 'io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingBackgroundService'),
+            ('service', 'io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingService'),
+            ('service', 'com.google.firebase.messaging.FirebaseMessagingService'),
+            ('provider', 'io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingInitProvider'),
+            ('service', 'com.google.android.datatransport.runtime.backends.TransportBackendDiscovery'),
+            ('service', 'com.google.android.datatransport.runtime.scheduling.jobscheduling.JobInfoSchedulerService'),
+            ('receiver', 'com.google.android.datatransport.runtime.scheduling.jobscheduling.AlarmManagerSchedulerBroadcastReceiver'),
+        ))
+        return t.replace('</application>', rm + '</application>')
+    edit(MANIFEST, remove)
+    sys.exit(0)
+
 if variant == 'noc2dm':
     # Full app, minus the exported FCM receivers and the c2dm permission.
     def remove(t):
