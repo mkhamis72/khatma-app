@@ -1,0 +1,603 @@
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
+
+import '../../app_services.dart';
+import '../../data/khatma_repository.dart';
+import '../../domain/khatma/division_unit.dart';
+import '../../domain/khatma/khatma.dart';
+import '../../domain/khatma/quarter_range.dart';
+import '../../domain/quran/quran.dart';
+import '../../l10n/app_localizations.dart';
+import 'labels.dart';
+import 'members_screen.dart';
+
+/// Where testers download the app from, used in invite messages.
+const kAppDownloadLink =
+    'https://github.com/mkhamis72/khatma-app/releases/latest';
+
+/// One khatma: dedication, progress, and every unit with who has it.
+class KhatmaScreen extends StatefulWidget {
+  const KhatmaScreen({
+    super.key,
+    required this.services,
+    required this.khatmaId,
+  });
+
+  final AppServices services;
+  final String khatmaId;
+
+  @override
+  State<KhatmaScreen> createState() => _KhatmaScreenState();
+}
+
+class _KhatmaScreenState extends State<KhatmaScreen> {
+  KhatmaDetails? _details;
+  Object? _error;
+  StreamSubscription<void>? _changes;
+  Timer? _debounce;
+
+  KhatmaRepository get _repo => widget.services.khatmas;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    _changes = _repo.changes(widget.khatmaId).listen((_) {
+      _debounce?.cancel();
+      _debounce = Timer(const Duration(milliseconds: 300), _load);
+    });
+  }
+
+  @override
+  void dispose() {
+    _changes?.cancel();
+    _debounce?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final d = await _repo.details(widget.khatmaId);
+      if (mounted) {
+        setState(() {
+          _details = d;
+          _error = null;
+        });
+      }
+    } catch (e) {
+      if (mounted) setState(() => _error = e);
+    }
+  }
+
+  /// Runs a change, shows a message on failure, then reloads.
+  Future<void> _act(Future<void> Function() action) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await action();
+    } on ShareTaken {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.claimTaken)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
+    }
+    await _load();
+  }
+
+  void _invite(KhatmaDetails d) {
+    final l10n = AppLocalizations.of(context);
+    final k = d.khatma;
+    final dedication = dedicationLine(l10n, k.dedicationType, k.dedicationName);
+    SharePlus.instance.share(
+      ShareParams(
+        text: l10n.inviteMessage(
+          k.title,
+          dedication == null ? '' : ' $dedication',
+          kAppDownloadLink,
+          k.inviteCode,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _onUnitTap(KhatmaDetails d, QuarterRange unitRange) async {
+    final l10n = AppLocalizations.of(context);
+    final claim = d.claimAt(unitRange.first);
+    if (claim == null) {
+      final result = await showModalBottomSheet<(String, QuarterRange)>(
+        context: context,
+        isScrollControlled: true,
+        showDragHandle: true,
+        builder: (_) => _ClaimSheet(details: d, start: unitRange),
+      );
+      if (result != null) {
+        await _act(() => _repo.claim(d.khatma, result.$1, result.$2));
+      }
+      return;
+    }
+    final owner = d.memberById(claim.memberId);
+    final canAct = owner != null && (owner.userId == d.myUserId || d.iAmAdmin);
+    if (!canAct) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(content: Text(l10n.takenBy(owner?.displayName ?? ''))),
+        );
+      return;
+    }
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _ReadingSheet(
+        details: d,
+        claim: claim,
+        ownerName: owner.displayName,
+        onSetRead: (quarters, read) =>
+            _act(() => _repo.setRead(claim.id, quarters, read)),
+        onRelease: () => _act(() => _repo.unclaim(claim.id)),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final d = _details;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(d?.khatma.title ?? ''),
+        actions: [
+          if (d != null)
+            IconButton(
+              tooltip: l10n.khatmaMembers,
+              icon: const Icon(Icons.people_alt_rounded, size: 30),
+              onPressed: () async {
+                await Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => MembersScreen(
+                      services: widget.services,
+                      khatmaId: d.khatma.id,
+                    ),
+                  ),
+                );
+                await _load();
+              },
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: switch ((d, _error)) {
+          (null, null) => const Center(child: CircularProgressIndicator()),
+          (null, _) => Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(l10n.errorNoConnection),
+                TextButton(onPressed: _load, child: Text(l10n.retry)),
+              ],
+            ),
+          ),
+          (final KhatmaDetails d, _) => RefreshIndicator(
+            onRefresh: _load,
+            child: _UnitList(
+              details: d,
+              header: _Header(details: d, onInvite: () => _invite(d)),
+              onTap: (r) => _onUnitTap(d, r),
+            ),
+          ),
+        },
+      ),
+    );
+  }
+}
+
+class _Header extends StatelessWidget {
+  const _Header({required this.details, required this.onInvite});
+
+  final KhatmaDetails details;
+  final VoidCallback onInvite;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final k = details.khatma;
+    final dedication = dedicationLine(l10n, k.dedicationType, k.dedicationName);
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (dedication != null)
+            Text(
+              dedication,
+              style: theme.textTheme.titleLarge,
+              textAlign: TextAlign.center,
+            ),
+          if (k.dedicationDua case final dua? when dua.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(
+                dua,
+                style: theme.textTheme.bodyLarge,
+                textAlign: TextAlign.center,
+              ),
+            ),
+          const SizedBox(height: 16),
+          LinearProgressIndicator(
+            value: details.quartersRead / Quran.quarterCount,
+            minHeight: 12,
+            borderRadius: BorderRadius.circular(6),
+          ),
+          const SizedBox(height: 8),
+          Text(
+            l10n.khatmaProgress(n(details.quartersRead), n(Quran.quarterCount)),
+            style: theme.textTheme.titleMedium,
+          ),
+          Text(l10n.khatmaEnds(formatDate(context, k.endsAt))),
+          const SizedBox(height: 12),
+          FilledButton.tonalIcon(
+            onPressed: onInvite,
+            icon: const Icon(Icons.share_rounded),
+            label: Text(l10n.khatmaInvite),
+          ),
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: SelectableText(
+              l10n.inviteCode(k.inviteCode),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UnitList extends StatelessWidget {
+  const _UnitList({
+    required this.details,
+    required this.header,
+    required this.onTap,
+  });
+
+  final KhatmaDetails details;
+  final Widget header;
+  final ValueChanged<QuarterRange> onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final unit = details.khatma.unit;
+    return ListView.builder(
+      itemCount: unit.unitsInQuran + 1,
+      itemBuilder: (context, i) => i == 0
+          ? header
+          : _UnitTile(
+              details: details,
+              index: i,
+              onTap: () => onTap(QuarterRange.ofUnits(unit, i)),
+            ),
+    );
+  }
+}
+
+class _UnitTile extends StatelessWidget {
+  const _UnitTile({
+    required this.details,
+    required this.index,
+    required this.onTap,
+  });
+
+  final KhatmaDetails details;
+  final int index;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final unit = details.khatma.unit;
+    final range = QuarterRange.ofUnits(unit, index);
+    final claim = details.claimAt(range.first);
+    final owner = claim == null ? null : details.memberById(claim.memberId);
+    final isMine = owner != null && owner.userId == details.myUserId;
+    final read = claim == null
+        ? 0
+        : range.quarters.where(claim.readQuarters.contains).length;
+    final done = claim != null && read == range.length;
+
+    final (Color bg, Color fg, String status) = switch ((claim, done, isMine)) {
+      (null, _, _) => (
+        scheme.surfaceContainerLow,
+        scheme.onSurface,
+        l10n.unitFree,
+      ),
+      (_, true, _) => (
+        scheme.primaryContainer,
+        scheme.onPrimaryContainer,
+        l10n.unitDone,
+      ),
+      (_, _, true) => (
+        scheme.tertiaryContainer,
+        scheme.onTertiaryContainer,
+        l10n.unitMine,
+      ),
+      _ => (
+        scheme.secondaryContainer,
+        scheme.onSecondaryContainer,
+        owner?.displayName ?? '',
+      ),
+    };
+
+    return Card(
+      color: bg,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: details.khatma.isActive ? onTap : null,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      unitLabel(l10n, unit, index),
+                      style: theme.textTheme.titleLarge?.copyWith(color: fg),
+                    ),
+                    Text(
+                      startsAt(l10n, range.first),
+                      style: theme.textTheme.bodyMedium?.copyWith(color: fg),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  if (done)
+                    Icon(Icons.check_circle_rounded, color: fg, size: 30),
+                  Text(
+                    status,
+                    style: theme.textTheme.titleMedium?.copyWith(color: fg),
+                  ),
+                  if (claim != null && !done && read > 0)
+                    Text(
+                      '${n(read)}/${n(range.length)}',
+                      style: theme.textTheme.bodyMedium?.copyWith(color: fg),
+                    ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Claim a free unit, optionally extending to the free units after it.
+/// Admins can claim for any active member.
+class _ClaimSheet extends StatefulWidget {
+  const _ClaimSheet({required this.details, required this.start});
+
+  final KhatmaDetails details;
+  final QuarterRange start;
+
+  @override
+  State<_ClaimSheet> createState() => _ClaimSheetState();
+}
+
+class _ClaimSheetState extends State<_ClaimSheet> {
+  late int _count = 1;
+  late String? _memberId = widget.details.me?.id;
+
+  DivisionUnit get _unit => widget.details.khatma.unit;
+  int get _firstIndex => unitIndexOf(_unit, widget.start.first);
+
+  QuarterRange get _range =>
+      QuarterRange.ofUnits(_unit, _firstIndex, _firstIndex + _count - 1);
+
+  bool get _canAddNext {
+    final next = _firstIndex + _count;
+    if (next > _unit.unitsInQuran) return false;
+    return widget.details.claimAt(QuarterRange.ofUnits(_unit, next).first) ==
+        null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final d = widget.details;
+    final members = d.members
+        .where((m) => m.status == MemberStatus.active)
+        .toList();
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.claimTitle, style: theme.textTheme.headlineSmall),
+            const SizedBox(height: 12),
+            Text(
+              rangeLabel(l10n, _unit, _range),
+              style: theme.textTheme.titleLarge,
+            ),
+            Text(startsAt(l10n, _range.first)),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _canAddNext
+                        ? () => setState(() => _count++)
+                        : null,
+                    icon: const Icon(Icons.add_rounded),
+                    label: Text(l10n.claimAddNext),
+                  ),
+                ),
+                if (_count > 1) ...[
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: () => setState(() => _count--),
+                      icon: const Icon(Icons.remove_rounded),
+                      label: Text(l10n.claimRemoveLast),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+            if (d.iAmAdmin && members.length > 1) ...[
+              const SizedBox(height: 16),
+              Text(l10n.claimFor, style: theme.textTheme.titleLarge),
+              DropdownButton<String>(
+                isExpanded: true,
+                value: _memberId,
+                style: theme.textTheme.titleMedium,
+                items: [
+                  for (final m in members)
+                    DropdownMenuItem(
+                      value: m.id,
+                      child: Text(
+                        m.userId == d.myUserId
+                            ? l10n.claimForMe
+                            : m.displayName,
+                      ),
+                    ),
+                ],
+                onChanged: (v) => setState(() => _memberId = v),
+              ),
+            ],
+            const SizedBox(height: 16),
+            FilledButton(
+              onPressed: _memberId == null
+                  ? null
+                  : () => Navigator.of(context).pop((_memberId!, _range)),
+              child: Text(
+                l10n.claimSubmit,
+                style: const TextStyle(fontSize: 22),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Mark quarters of a share as read (one by one or all at once), or
+/// release the share.
+class _ReadingSheet extends StatefulWidget {
+  const _ReadingSheet({
+    required this.details,
+    required this.claim,
+    required this.ownerName,
+    required this.onSetRead,
+    required this.onRelease,
+  });
+
+  final KhatmaDetails details;
+  final Claim claim;
+  final String ownerName;
+  final Future<void> Function(Iterable<int> quarters, bool read) onSetRead;
+  final Future<void> Function() onRelease;
+
+  @override
+  State<_ReadingSheet> createState() => _ReadingSheetState();
+}
+
+class _ReadingSheetState extends State<_ReadingSheet> {
+  late final Set<int> _read = {...widget.claim.readQuarters};
+
+  Future<void> _set(Iterable<int> quarters, bool read) async {
+    final qs = quarters.toList();
+    setState(() => read ? _read.addAll(qs) : _read.removeAll(qs));
+    await widget.onSetRead(qs, read);
+  }
+
+  Future<void> _release() async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.readingReleaseConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.yes),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    Navigator.of(context).pop();
+    await widget.onRelease();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final range = widget.claim.range;
+    final allRead = range.quarters.every(_read.contains);
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.75,
+      maxChildSize: 0.95,
+      builder: (context, scroll) => ListView(
+        controller: scroll,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        children: [
+          Text(
+            l10n.readingTitle(widget.ownerName),
+            style: theme.textTheme.headlineSmall,
+          ),
+          Text(
+            rangeLabel(l10n, widget.details.khatma.unit, range),
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 12),
+          FilledButton.icon(
+            onPressed: () => _set(range.quarters, !allRead),
+            icon: Icon(allRead ? Icons.undo_rounded : Icons.done_all_rounded),
+            label: Text(allRead ? l10n.readingUnmarkAll : l10n.readingMarkAll),
+          ),
+          const SizedBox(height: 8),
+          for (final q in range.quarters)
+            CheckboxListTile(
+              value: _read.contains(q),
+              onChanged: (v) => _set([q], v ?? false),
+              title: Text(
+                quarterLabel(l10n, q),
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(startsAt(l10n, q)),
+            ),
+          const SizedBox(height: 8),
+          TextButton.icon(
+            onPressed: _release,
+            icon: Icon(Icons.close_rounded, color: theme.colorScheme.error),
+            label: Text(
+              l10n.readingRelease,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

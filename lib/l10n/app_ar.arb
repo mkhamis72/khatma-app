@@ -70,5 +70,239 @@
   "settingsYourName": "اسمك",
   "settingsEditName": "تعديل الاسم",
   "save": "حفظ",
-  "cancel": "إلغاء"
+  "cancel": "إلغاء",
+  "myKhatmasTitle": "ختماتي الجماعية",
+  "myKhatmasEmpty": "لسه مفيش ختمات. ابدأ ختمة جديدة أو انضم لختمة بالكود.",
+  "newKhatma": "ختمة جديدة",
+  "joinWithCode": "انضم بكود",
+  "khatmaProgress": "اتقرأ {read} من {total} ربع",
+  "@khatmaProgress": {
+    "placeholders": {
+      "read": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmaEnds": "آخر ميعاد: {date}",
+  "@khatmaEnds": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "waitingApproval": "مستني موافقة المشرف",
+  "retry": "حاول تاني",
+  "createTitle": "ختمة جديدة",
+  "createNameLabel": "اسم الختمة",
+  "createNameHint": "مثلًا: ختمة العيلة",
+  "createNameRequired": "اكتب اسم للختمة",
+  "createDedication": "الختمة دي",
+  "dedicationNone": "من غير إهداء",
+  "dedicationDeceased": "على روح",
+  "dedicationHealing": "بنية الشفاء",
+  "dedicationIntention": "بنية خاصة",
+  "createDedicationNameDeceased": "اسم المتوفى",
+  "createDedicationNameHealing": "اسم المريض",
+  "createDedicationNameIntention": "النية",
+  "createDua": "الدعاء (تقدر تعدّله)",
+  "duaDeceased": "اللهم اجعل ثواب هذه الختمة في ميزان حسنات {name}، واغفر له وارحمه، ووسّع مدخله، واجعل قبره روضة من رياض الجنة.",
+  "@duaDeceased": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duaHealing": "اللهم رب الناس أذهب البأس، واشفِ {name} أنت الشافي، لا شفاء إلا شفاؤك، شفاءً لا يغادر سقمًا.",
+  "@duaHealing": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "duaIntention": "اللهم تقبّل منا هذه الختمة، واقضِ حاجتنا: {name}.",
+  "@duaIntention": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "createUnit": "نقسّمها بـ",
+  "unitJuz": "الجزء",
+  "unitHizb": "الحزب",
+  "unitHalfHizb": "نص الحزب",
+  "unitQuarter": "الربع",
+  "createEndDate": "لازم تخلص قبل",
+  "createRecurrence": "تتكرر؟",
+  "recurrenceOnce": "مرة واحدة",
+  "recurrenceWeekly": "كل أسبوع",
+  "recurrenceMonthly": "كل شهر",
+  "recurrenceEveryNDays": "كل كام يوم",
+  "createRecurrenceDays": "كل كام يوم؟",
+  "createJoinMode": "الانضمام",
+  "joinModeLink": "أي حد معاه الكود يدخل على طول",
+  "joinModeApproval": "لازم أوافق على كل واحد",
+  "createSubmit": "ابدأ الختمة",
+  "joinTitle": "انضم لختمة",
+  "joinCodeLabel": "اكتب الكود اللي جالك",
+  "joinFind": "دوّر",
+  "joinNotFound": "الكود ده مش موجود أو الختمة خلصت",
+  "joinMembers": "{count} مشارك",
+  "@joinMembers": {
+    "placeholders": {
+      "count": {
+        "type": "String"
+      }
+    }
+  },
+  "joinSubmit": "انضم للختمة",
+  "joinPending": "طلبك اتبعت. المشرف هيوافق عليه قريب إن شاء الله.",
+  "khatmaInvite": "ادعُ حد",
+  "khatmaMembers": "المشاركين",
+  "inviteMessage": "السلام عليكم 🌿\nشاركني في ختمة «{title}»{dedication}\n\n١. نزّل تطبيق ختمة: {link}\n٢. اضغط «انضم بكود» واكتب الكود: {code}",
+  "@inviteMessage": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "dedication": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "inviteCode": "كود الختمة: {code}",
+  "@inviteCode": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "unitLabelJuz": "الجزء {n}",
+  "@unitLabelJuz": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "unitLabelHizb": "الحزب {n}",
+  "@unitLabelHizb": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "unitLabelHalfHizb": "الحزب {hizb} - النص {half}",
+  "@unitLabelHalfHizb": {
+    "placeholders": {
+      "hizb": {
+        "type": "String"
+      },
+      "half": {
+        "type": "String"
+      }
+    }
+  },
+  "halfFirst": "الأول",
+  "halfSecond": "التاني",
+  "unitLabelQuarter": "الحزب {hizb} - الربع {quarter}",
+  "@unitLabelQuarter": {
+    "placeholders": {
+      "hizb": {
+        "type": "String"
+      },
+      "quarter": {
+        "type": "String"
+      }
+    }
+  },
+  "unitStartsAt": "من {surah} آية {ayah} - صفحة {page}",
+  "@unitStartsAt": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      },
+      "ayah": {
+        "type": "String"
+      },
+      "page": {
+        "type": "String"
+      }
+    }
+  },
+  "unitFree": "متاح",
+  "unitMine": "نصيبك",
+  "unitDone": "اتقرأ",
+  "claimTitle": "احجز نصيبك",
+  "claimFor": "لمين؟",
+  "claimForMe": "ليّا أنا",
+  "claimRange": "من {from} لحد {to}",
+  "@claimRange": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "claimAddNext": "زوّد اللي بعده",
+  "claimRemoveLast": "قلّل",
+  "claimSubmit": "احجز",
+  "claimTaken": "حد سبقك وحجز جزء منه. اختار نصيب تاني.",
+  "takenBy": "محجوز لـ {name}",
+  "@takenBy": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readingTitle": "نصيب {name}",
+  "@readingTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "readingMarkAll": "قرأت النصيب كله",
+  "readingUnmarkAll": "رجّع النصيب مش مقروء",
+  "readingRelease": "إلغاء الحجز",
+  "readingReleaseConfirm": "متأكد إنك عايز تلغي الحجز؟ اللي اتسجّل من قراية هيتمسح.",
+  "yes": "أيوه",
+  "membersAddWithoutApp": "ضيف حد معندوش التطبيق",
+  "membersNameHint": "اسمه",
+  "membersOwner": "صاحب الختمة",
+  "membersAdmin": "مشرف",
+  "membersNoApp": "من غير تطبيق",
+  "membersPending": "مستني الموافقة",
+  "membersApprove": "وافق",
+  "membersMakeAdmin": "خليه مشرف",
+  "membersRemoveAdmin": "شيل الإشراف",
+  "membersRemove": "شيله من الختمة",
+  "membersRemoveConfirm": "متأكد إنك عايز تشيل {name}؟ نصيبه هيتلغي.",
+  "@membersRemoveConfirm": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "add": "إضافة"
 }
