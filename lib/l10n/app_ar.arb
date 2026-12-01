@@ -495,5 +495,14 @@
   "cancelRequest": "الغي الطلب",
   "cancelRequestConfirm": "تلغي طلب الانضمام لختمة «{title}»؟",
   "@leaveKhatmaConfirm": {"placeholders": {"title": {"type": "String"}}},
-  "@cancelRequestConfirm": {"placeholders": {"title": {"type": "String"}}}
+  "@cancelRequestConfirm": {"placeholders": {"title": {"type": "String"}}},
+  "summaryTitle": "ملخص الختمة",
+  "summaryShare": "شارك الملخص",
+  "summaryNoShare": "لسه ما حجزش",
+  "summaryDone": "خلّص نصيبه ✓",
+  "summaryLeft": "باقي {left} ربع",
+  "summaryClaimed": "محجوز {claimed} ربع، ومش محجوز {free}",
+  "summaryFree": "مش محجوز",
+  "@summaryLeft": {"placeholders": {"left": {"type": "String"}}},
+  "@summaryClaimed": {"placeholders": {"claimed": {"type": "String"}, "free": {"type": "String"}}}
 }

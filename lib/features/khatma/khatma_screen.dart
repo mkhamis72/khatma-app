@@ -18,6 +18,7 @@ import '../../l10n/app_localizations.dart';
 import 'completion_screen.dart';
 import 'labels.dart';
 import 'members_screen.dart';
+import 'summary_screen.dart';
 
 /// One khatma: dedication, progress, and every unit with who has it.
 class KhatmaScreen extends StatefulWidget {
@@ -281,6 +282,16 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
       appBar: AppBar(
         title: Text(d?.khatma.title ?? ''),
         actions: [
+          if (d != null)
+            IconButton(
+              tooltip: l10n.summaryTitle,
+              icon: const Icon(Icons.summarize_rounded, size: 30),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SummaryScreen(details: d),
+                ),
+              ),
+            ),
           if (d != null)
             IconButton(
               tooltip: l10n.khatmaMembers,

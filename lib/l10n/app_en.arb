@@ -193,5 +193,12 @@
   "leaveKhatmaConfirm": "Leave “{title}”?\n\nWhat you haven't read of your share becomes free for others; what you read stays counted under your name.",
   "leaveKhatmaDone": "You left the khatma",
   "cancelRequest": "Cancel request",
-  "cancelRequestConfirm": "Cancel your request to join “{title}”?"
+  "cancelRequestConfirm": "Cancel your request to join “{title}”?",
+  "summaryTitle": "Khatma summary",
+  "summaryShare": "Share summary",
+  "summaryNoShare": "No share yet",
+  "summaryDone": "Finished ✓",
+  "summaryLeft": "{left} quarters left",
+  "summaryClaimed": "{claimed} quarters taken, {free} free",
+  "summaryFree": "Not taken"
 }
