@@ -320,5 +320,13 @@ class FakeKhatmaRepository implements KhatmaRepository {
     for (final list in members.values) {
       list.removeWhere((m) => m.id == memberId);
     }
+    for (final list in claims.values) {
+      list.removeWhere((c) => c.memberId == memberId && c.readQuarters.isEmpty);
+    }
   }
+
+  @override
+  Future<void> leave(String khatmaId) => removeMember(
+    members[khatmaId]!.firstWhere((m) => m.userId == myUserId).id,
+  );
 }

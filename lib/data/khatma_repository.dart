@@ -55,5 +55,11 @@ abstract class KhatmaRepository {
 
   Future<void> setAdmin(String memberId, bool admin);
 
+  /// Removes a member (admins). Unread parts of their current shares
+  /// become free; if they read anything they stay listed by name.
   Future<void> removeMember(String memberId);
+
+  /// Leaves the khatma, or withdraws a join request that is still waiting.
+  /// Same rules as [removeMember]. The owner can't leave.
+  Future<void> leave(String khatmaId);
 }

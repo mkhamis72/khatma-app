@@ -163,6 +163,76 @@ void main() {
     expect(find.text('اتقرأ ٠ من ٢٤٠ ربع'), findsOneWidget);
   });
 
+  Future<String> someoneElsesKhatma(JoinMode mode) async {
+    final other = FakeKhatmaRepository(myUserId: 'owner');
+    final id = await other.create(
+      KhatmaDraft(
+        title: 'ختمة الجمعة',
+        unit: DivisionUnit.juz,
+        endsAt: DateTime(2030),
+        joinMode: mode,
+      ),
+    );
+    repo.khatmas.addAll(other.khatmas);
+    repo.members.addAll(other.members);
+    repo.claims.addAll(other.claims);
+    await repo.join(other.khatmas[id]!.inviteCode);
+    return id;
+  }
+
+  testWidgets('a member leaves a khatma', (tester) async {
+    await someoneElsesKhatma(JoinMode.link);
+    await pumpApp(tester);
+    await tester.tap(find.text('ختمة جماعية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ختمة الجمعة'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('خيارات أكتر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('اخرج من الختمة'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تخرج من ختمة «ختمة الجمعة»'), findsOneWidget);
+    await tester.tap(find.text('أيوه'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('خرجت من الختمة'), findsOneWidget);
+    expect(find.text('ختمة الجمعة'), findsNothing); // back on the list
+  });
+
+  testWidgets('the owner has no leave option', (tester) async {
+    final id = await repo.create(
+      KhatmaDraft(
+        title: 'ختمتي',
+        unit: DivisionUnit.juz,
+        endsAt: DateTime(2030),
+      ),
+    );
+    await pumpApp(tester);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => KhatmaScreen(services: services, khatmaId: id),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('خيارات أكتر'), findsNothing);
+  });
+
+  testWidgets('a waiting join request can be cancelled', (tester) async {
+    await someoneElsesKhatma(JoinMode.approval);
+    await pumpApp(tester);
+    await tester.tap(find.text('ختمة جماعية'));
+    await tester.pumpAndSettle();
+    expect(find.text('ختمة الجمعة'), findsOneWidget);
+
+    await tester.tap(find.text('الغي الطلب'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('أيوه'));
+    await tester.pumpAndSettle();
+    expect(find.text('ختمة الجمعة'), findsNothing);
+  });
+
   testWidgets('admin is asked to postpone or reopen 48h before the end', (
     tester,
   ) async {

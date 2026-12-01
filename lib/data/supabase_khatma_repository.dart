@@ -405,5 +405,16 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
 
   @override
   Future<void> removeMember(String memberId) =>
-      _client.from('khatma_members').delete().eq('id', memberId);
+      _client.rpc('leave_khatma', params: {'member': memberId});
+
+  @override
+  Future<void> leave(String khatmaId) async {
+    final row = await _client
+        .from('khatma_members')
+        .select('id')
+        .eq('khatma_id', khatmaId)
+        .eq('user_id', _me)
+        .single();
+    await removeMember(row['id'] as String);
+  }
 }

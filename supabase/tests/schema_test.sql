@@ -306,4 +306,55 @@ select pg_temp.expect(
   'taken with the user''s tokens');
 select pg_temp.expect((select count(*) from take_notifications()) = 0, 'nothing is taken twice');
 
+
+-- Leaving: unread shares become free, what was read stays under the name.
+reset role;
+set role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+insert into khatmas (id, title, division_unit, ends_at, invite_code)
+values ('88888888-8888-8888-8888-888888888888', 'ختمة الخروج', 'hizb', now() + interval '7 days', 'LEAVE2');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select join_khatma('LEAVE2');
+select id as bilal_member from khatma_members
+where khatma_id = '88888888-8888-8888-8888-888888888888' and user_id = auth.uid() \gset
+insert into claims (khatma_id, round, member_id, first_quarter, last_quarter)
+values ('88888888-8888-8888-8888-888888888888', 1, :'bilal_member', 1, 8);
+insert into reading_log (claim_id, quarter)
+select c.id, q from claims c, generate_series(1, 5) q
+where c.khatma_id = '88888888-8888-8888-8888-888888888888';
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select join_khatma('LEAVE2');
+select pg_temp.expect_error(format('select leave_khatma(%L)', :'bilal_member'), 'member cannot remove someone else');
+
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select leave_khatma(:'bilal_member');
+select pg_temp.expect((select count(*) from khatmas where id = '88888888-8888-8888-8888-888888888888') = 0,
+  'after leaving the khatma is gone from the list');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect(
+  (select string_agg(first_quarter || '-' || last_quarter, ',') from claims
+   where khatma_id = '88888888-8888-8888-8888-888888888888') = '1-4',
+  'leaving keeps the read hizb, frees the rest');
+select pg_temp.expect(
+  (select user_id is null and display_name = 'بلال' from khatma_members where id = :'bilal_member'),
+  'who read stays listed by name, without the app');
+select pg_temp.expect_error(
+  format('select leave_khatma(%L)', (select id from khatma_members where khatma_id = '88888888-8888-8888-8888-888888888888' and role = 'owner')),
+  'owner cannot leave');
+select leave_khatma(id) from khatma_members
+where khatma_id = '88888888-8888-8888-8888-888888888888' and user_id = '00000000-0000-0000-0000-00000000000c';
+select pg_temp.expect(
+  (select count(*) from khatma_members where khatma_id = '88888888-8888-8888-8888-888888888888') = 2,
+  'admin removes a member who read nothing');
+
+-- Withdrawing a join request.
+insert into khatmas (id, title, ends_at, join_mode, invite_code)
+values ('cdcdcdcd-cdcd-cdcd-cdcd-cdcdcdcdcdcd', 'ختمة بموافقة', now() + interval '7 days', 'approval', 'WAIT22');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect(join_khatma('WAIT22') = 'pending', 'request is pending');
+select leave_khatma(id) from khatma_members
+where khatma_id = 'cdcdcdcd-cdcd-cdcd-cdcd-cdcdcdcdcdcd' and user_id = auth.uid();
+select pg_temp.expect((select count(*) from khatmas where id = 'cdcdcdcd-cdcd-cdcd-cdcd-cdcdcdcdcdcd') = 0,
+  'withdrawn request is gone');
+
 \echo ALL SCHEMA TESTS PASSED
