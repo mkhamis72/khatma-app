@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 variant = sys.argv[1]
+MANIFEST = 'android/app/src/main/AndroidManifest.xml'
 
 
 def edit(path, fn):
@@ -31,8 +32,29 @@ def stub_push(t):
 '''
 
 
+if variant == 'releasekey':
+    sys.exit(0)  # full app; CI signs it with a new non-debug key
+
+if variant == 'noc2dm':
+    # Full app, minus the exported FCM receivers and the c2dm permission.
+    def remove(t):
+        t = t.replace('<manifest xmlns:android="http://schemas.android.com/apk/res/android">',
+                      '<manifest xmlns:android="http://schemas.android.com/apk/res/android"\n'
+                      '    xmlns:tools="http://schemas.android.com/tools">')
+        t = t.replace('<application', '<uses-permission android:name="com.google.android.c2dm.permission.RECEIVE" tools:node="remove" />\n    <application', 1)
+        rm = ''.join(f'<receiver android:name="{n}" tools:node="remove" />\n' for n in (
+            'io.flutter.plugins.firebase.messaging.FlutterFirebaseMessagingReceiver',
+            'com.google.firebase.iid.FirebaseInstanceIdReceiver'))
+        return t.replace('</application>', rm + '</application>')
+    edit(MANIFEST, remove)
+    sys.exit(0)
+
+if variant == 'coreonly':
+    edit('pubspec.yaml', lambda t: drop_lines(t, 'firebase_messaging:'))
+
 edit('lib/core/push/push_service.dart', stub_push)
-edit('pubspec.yaml', lambda t: drop_lines(t, 'firebase_core:', 'firebase_messaging:'))
+if variant != 'coreonly':
+    edit('pubspec.yaml', lambda t: drop_lines(t, 'firebase_core:', 'firebase_messaging:'))
 edit('android/app/src/main/AndroidManifest.xml', lambda t: re.sub(
     r'<meta-data\s+android:name="com.google.firebase[^>]*/>', '', t))
 

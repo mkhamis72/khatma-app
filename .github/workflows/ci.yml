@@ -188,15 +188,18 @@ jobs:
       contents: write
     strategy:
       matrix:
-        variant: [nopush, nonotif, build15]
+        variant: [releasekey, coreonly, noc2dm]
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - if: matrix.variant == 'build15'
-        run: git checkout d3e166c
-      - if: matrix.variant != 'build15'
-        run: python3 tool/install_variant.py ${{ matrix.variant }}
+      - run: python3 tool/install_variant.py ${{ matrix.variant }}
+      - name: Sign with a new non-debug key
+        if: matrix.variant == 'releasekey'
+        run: |
+          keytool -genkeypair -keystore android/app/test.jks -storepass testpass -keypass testpass \
+            -alias khatma -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Khatma Test"
+          printf 'storeFile=test.jks\nstorePassword=testpass\nkeyAlias=khatma\nkeyPassword=testpass\n' > android/key.properties
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
