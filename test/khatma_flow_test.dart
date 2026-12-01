@@ -304,6 +304,32 @@ void main() {
     expect(find.text('اتقرأ ٨ من ٢٤٠ ربع'), findsOneWidget);
   });
 
+  testWidgets('personal khatma: a 240-day plan reads a quarter a day', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => PersonalKhatmaScreen(
+          services: services,
+          clock: () => DateTime(2026, 12, 3, 10),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    for (final label in ['٩٠ يوم', '١٢٠ يوم', '١٨٠ يوم']) {
+      expect(find.text(label, skipOffstage: false), findsOneWidget);
+    }
+    await tester.scrollUntilVisible(find.text('٢٤٠ يوم'), 200);
+    await tester.tap(find.text('٢٤٠ يوم'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('قرأت الورد ده'));
+    await tester.pumpAndSettle();
+    expect(find.text('اتقرأ ١ من ٢٤٠ ربع'), findsOneWidget);
+  });
+
   testWidgets('group list does not show personal khatmas', (tester) async {
     await repo.createPersonal(title: 'ختمتي', days: 30);
     await pumpApp(tester);
