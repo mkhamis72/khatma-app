@@ -178,7 +178,7 @@ class _StartView extends StatelessWidget {
         const SizedBox(height: 8),
         Text(l10n.personalStartHint, style: theme.textTheme.bodyLarge),
         const SizedBox(height: 20),
-        for (final days in const [7, 10, 15, 30, 60])
+        for (final days in const [7, 10, 15, 30, 60, 90, 120, 180, 240])
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: OutlinedButton(
