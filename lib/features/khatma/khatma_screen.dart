@@ -5,6 +5,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../app_services.dart';
 import '../../core/backend/backend_config.dart';
+import '../../core/utils/confirm.dart';
 import '../../core/utils/share.dart';
 import '../../data/khatma_repository.dart';
 import '../../domain/khatma/division_unit.dart';
@@ -166,6 +167,22 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
     await _act(() => _repo.releaseUnits(claim.id, unitRange));
   }
 
+  Future<void> _leave(KhatmaDetails d) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final ok = await confirm(context, l10n.leaveKhatmaConfirm(d.khatma.title));
+    if (!ok) return;
+    try {
+      await _repo.leave(d.khatma.id);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(l10n.leaveKhatmaDone)));
+    navigator.pop();
+  }
+
   /// Runs a change, shows a message on failure, then reloads.
   Future<void> _act(Future<void> Function() action) async {
     final l10n = AppLocalizations.of(context);
@@ -279,6 +296,15 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                 );
                 await _load();
               },
+            ),
+          if (d != null && d.me != null && d.me!.role != MemberRole.owner)
+            PopupMenuButton<String>(
+              tooltip: l10n.khatmaMore,
+              icon: const Icon(Icons.more_vert_rounded, size: 30),
+              onSelected: (_) => _leave(d),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'leave', child: Text(l10n.leaveKhatma)),
+              ],
             ),
         ],
       ),

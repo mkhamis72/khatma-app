@@ -311,7 +311,7 @@
   "membersMakeAdmin": "خليه مشرف",
   "membersRemoveAdmin": "شيل الإشراف",
   "membersRemove": "شيله من الختمة",
-  "membersRemoveConfirm": "متأكد إنك عايز تشيل {name}؟ نصيبه هيتلغي.",
+  "membersRemoveConfirm": "متأكد إنك عايز تشيل {name}؟ اللي ما اتقراش من نصيبه هيتفتح لغيره، واللي قراه هيفضل محسوب باسمه.",
   "@membersRemoveConfirm": {
     "placeholders": {
       "name": {
@@ -487,5 +487,13 @@
   "homeMushaf": "المصحف",
   "homeMushafHint": "اقرأ من حيث وقفت",
   "settingsMushafSource": "مصدر المصحف",
-  "settingsMushafSourceText": "نص المصحف وخط حفص العثماني (الإصدار ٣٫٠) من مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، بترتيب صفحات وسطور مصحف المدينة. البيانات مجمّعة عن طريق quran.ws (CC BY 4.0)."
+  "settingsMushafSourceText": "نص المصحف وخط حفص العثماني (الإصدار ٣٫٠) من مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، بترتيب صفحات وسطور مصحف المدينة. البيانات مجمّعة عن طريق quran.ws (CC BY 4.0).",
+  "khatmaMore": "خيارات أكتر",
+  "leaveKhatma": "اخرج من الختمة",
+  "leaveKhatmaConfirm": "تخرج من ختمة «{title}»؟\n\nاللي ما قريتهوش من نصيبك هيتفتح لغيرك، واللي قريته هيفضل محسوب باسمك.",
+  "leaveKhatmaDone": "خرجت من الختمة",
+  "cancelRequest": "الغي الطلب",
+  "cancelRequestConfirm": "تلغي طلب الانضمام لختمة «{title}»؟",
+  "@leaveKhatmaConfirm": {"placeholders": {"title": {"type": "String"}}},
+  "@cancelRequestConfirm": {"placeholders": {"title": {"type": "String"}}}
 }

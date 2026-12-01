@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
+import '../../core/utils/confirm.dart';
 import '../../domain/khatma/khatma.dart';
 import '../../domain/quran/quran.dart';
 import '../../l10n/app_localizations.dart';
@@ -31,6 +32,20 @@ class _MyKhatmasScreenState extends State<MyKhatmasScreen> {
   Future<void> _open(Widget screen) async {
     await Navigator.of(context)
         .push(MaterialPageRoute<void>(builder: (_) => screen));
+    if (mounted) _reload();
+  }
+
+  Future<void> _cancelRequest(KhatmaSummary s) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    if (!await confirm(context, l10n.cancelRequestConfirm(s.khatma.title))) {
+      return;
+    }
+    try {
+      await widget.services.khatmas.leave(s.khatma.id);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
+    }
     if (mounted) _reload();
   }
 
@@ -107,6 +122,7 @@ class _MyKhatmasScreenState extends State<MyKhatmasScreen> {
                   for (final s in items)
                     _KhatmaCard(
                       summary: s,
+                      onCancelRequest: () => _cancelRequest(s),
                       onTap: () => _open(
                         KhatmaScreen(
                           services: widget.services,
@@ -140,10 +156,15 @@ class _Message extends StatelessWidget {
 }
 
 class _KhatmaCard extends StatelessWidget {
-  const _KhatmaCard({required this.summary, required this.onTap});
+  const _KhatmaCard({
+    required this.summary,
+    required this.onTap,
+    required this.onCancelRequest,
+  });
 
   final KhatmaSummary summary;
   final VoidCallback onTap;
+  final VoidCallback onCancelRequest;
 
   @override
   Widget build(BuildContext context) {
@@ -165,14 +186,19 @@ class _KhatmaCard extends StatelessWidget {
               if (dedication != null)
                 Text(dedication, style: theme.textTheme.bodyLarge),
               const SizedBox(height: 12),
-              if (summary.myStatus == MemberStatus.pending)
+              if (summary.myStatus == MemberStatus.pending) ...[
                 Text(
                   l10n.waitingApproval,
                   style: theme.textTheme.bodyLarge?.copyWith(
                     color: theme.colorScheme.tertiary,
                   ),
-                )
-              else ...[
+                ),
+                const SizedBox(height: 8),
+                OutlinedButton(
+                  onPressed: onCancelRequest,
+                  child: Text(l10n.cancelRequest),
+                ),
+              ] else ...[
                 LinearProgressIndicator(
                   value: summary.quartersRead / Quran.quarterCount,
                   minHeight: 10,

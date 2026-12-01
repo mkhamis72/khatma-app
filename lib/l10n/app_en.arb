@@ -121,7 +121,7 @@
   "membersMakeAdmin": "Make admin",
   "membersRemoveAdmin": "Remove admin",
   "membersRemove": "Remove from khatma",
-  "membersRemoveConfirm": "Remove {name}? Their share will be released.",
+  "membersRemoveConfirm": "Remove {name}? The unread part of their share becomes free; what they read stays counted under their name.",
   "add": "Add",
   "welcomeGoogle": "Continue with Google",
   "welcomeOr": "or just use your name",
@@ -187,5 +187,11 @@
   "homeMushaf": "Mushaf",
   "homeMushafHint": "Continue where you stopped",
   "settingsMushafSource": "Mushaf source",
-  "settingsMushafSourceText": "Quran text and the Uthmanic Hafs font (v3.0) by the King Fahd Glorious Quran Printing Complex, Madinah, with the Madani page and line layout. Data compiled by quran.ws (CC BY 4.0)."
+  "settingsMushafSourceText": "Quran text and the Uthmanic Hafs font (v3.0) by the King Fahd Glorious Quran Printing Complex, Madinah, with the Madani page and line layout. Data compiled by quran.ws (CC BY 4.0).",
+  "khatmaMore": "More options",
+  "leaveKhatma": "Leave khatma",
+  "leaveKhatmaConfirm": "Leave “{title}”?\n\nWhat you haven't read of your share becomes free for others; what you read stays counted under your name.",
+  "leaveKhatmaDone": "You left the khatma",
+  "cancelRequest": "Cancel request",
+  "cancelRequestConfirm": "Cancel your request to join “{title}”?"
 }
