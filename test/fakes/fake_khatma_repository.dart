@@ -14,6 +14,7 @@ class FakeKhatmaRepository implements KhatmaRepository {
   final khatmas = <String, Khatma>{};
   final members = <String, List<Member>>{};
   final claims = <String, List<Claim>>{};
+  final rounds = <String, List<CompletedRound>>{};
   final _changes = StreamController<void>.broadcast();
   int _ids = 0;
   String _id(String p) => '$p${++_ids}';
@@ -71,6 +72,7 @@ class FakeKhatmaRepository implements KhatmaRepository {
     members: List.of(members[khatmaId]!),
     claims: List.of(claims[khatmaId]!),
     myUserId: myUserId,
+    completedRounds: List.of(rounds[khatmaId] ?? const []),
   );
 
   @override
@@ -144,6 +146,48 @@ class FakeKhatmaRepository implements KhatmaRepository {
       range: c.range,
       readQuarters: set,
     );
+  }
+
+  Khatma _with(Khatma k, {DateTime? endsAt, bool? completed}) => Khatma(
+    id: k.id,
+    title: k.title,
+    unit: k.unit,
+    joinMode: k.joinMode,
+    endsAt: endsAt ?? k.endsAt,
+    recurrence: k.recurrence,
+    recurrenceDays: k.recurrenceDays,
+    round: k.round,
+    inviteCode: k.inviteCode,
+    isActive: !(completed ?? k.isCompleted),
+    isCompleted: completed ?? k.isCompleted,
+    dedicationType: k.dedicationType,
+    dedicationName: k.dedicationName,
+    dedicationDua: k.dedicationDua,
+  );
+
+  /// Finishes a one-time khatma, as the database does when the last
+  /// quarter is read.
+  void completeOnce(String khatmaId, {DateTime? at}) {
+    rounds[khatmaId] = [
+      CompletedRound(
+        round: 1,
+        completedAt: at ?? DateTime(2026, 12, 1),
+        participants: 3,
+      ),
+    ];
+    khatmas[khatmaId] = _with(khatmas[khatmaId]!, completed: true);
+  }
+
+  final reopened = <String>[];
+
+  @override
+  Future<void> postpone(String khatmaId, DateTime endsAt) async =>
+      khatmas[khatmaId] = _with(khatmas[khatmaId]!, endsAt: endsAt);
+
+  @override
+  Future<void> reopenClaim(String claimId) async {
+    reopened.add(claimId);
+    await unclaim(claimId);
   }
 
   @override

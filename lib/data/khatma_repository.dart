@@ -30,6 +30,13 @@ abstract class KhatmaRepository {
 
   Future<void> setRead(String claimId, Iterable<int> quarters, bool read);
 
+  /// Moves the end date (admins).
+  Future<void> postpone(String khatmaId, DateTime endsAt);
+
+  /// Keeps the fully read units of a late share with its member and frees
+  /// the rest (admins).
+  Future<void> reopenClaim(String claimId);
+
   Future<void> addMemberWithoutApp(String khatmaId, String name);
 
   Future<void> approve(String memberId);

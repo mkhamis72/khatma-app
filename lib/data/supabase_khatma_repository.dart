@@ -151,12 +151,25 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
           .eq('khatma_id', khatmaId)
           .eq('round', k.round)
           .order('first_quarter'),
+      _client
+          .from('khatma_rounds')
+          .select()
+          .eq('khatma_id', khatmaId)
+          .order('round'),
     ]);
     return KhatmaDetails(
       khatma: k,
       members: [for (final r in results[0]) _member(r)],
       claims: [for (final r in results[1]) _claim(r)],
       myUserId: _me,
+      completedRounds: [
+        for (final r in results[2])
+          CompletedRound(
+            round: r['round'] as int,
+            completedAt: DateTime.parse(r['completed_at'] as String).toLocal(),
+            participants: r['participants'] as int,
+          ),
+      ],
     );
   }
 
@@ -186,6 +199,24 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
               schema: 'public',
               table: 'khatma_members',
               filter: filter,
+              callback: emit,
+            )
+            .onPostgresChanges(
+              event: PostgresChangeEvent.all,
+              schema: 'public',
+              table: 'khatma_rounds',
+              filter: filter,
+              callback: emit,
+            )
+            .onPostgresChanges(
+              event: PostgresChangeEvent.update,
+              schema: 'public',
+              table: 'khatmas',
+              filter: PostgresChangeFilter(
+                type: PostgresChangeFilterType.eq,
+                column: 'id',
+                value: khatmaId,
+              ),
               callback: emit,
             )
             // reading_log has no khatma_id; RLS limits it to our khatmas.
@@ -281,6 +312,16 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
           .inFilter('quarter', qs);
     }
   }
+
+  @override
+  Future<void> postpone(String khatmaId, DateTime endsAt) => _client
+      .from('khatmas')
+      .update({'ends_at': endsAt.toUtc().toIso8601String()})
+      .eq('id', khatmaId);
+
+  @override
+  Future<void> reopenClaim(String claimId) =>
+      _client.rpc('reopen_claim', params: {'claim': claimId});
 
   @override
   Future<void> addMemberWithoutApp(String khatmaId, String name) =>

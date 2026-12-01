@@ -47,6 +47,7 @@ class Khatma {
     required this.round,
     required this.inviteCode,
     required this.isActive,
+    this.isCompleted = false,
     this.recurrenceDays,
     this.dedicationType,
     this.dedicationName,
@@ -63,6 +64,9 @@ class Khatma {
   final int round;
   final String inviteCode;
   final bool isActive;
+
+  /// A one-time khatma whose 240 quarters have all been read.
+  final bool isCompleted;
   final DedicationType? dedicationType;
   final String? dedicationName;
   final String? dedicationDua;
@@ -105,6 +109,19 @@ class Claim {
   bool get isComplete => range.quarters.every(readQuarters.contains);
 }
 
+/// A finished round of a khatma.
+class CompletedRound {
+  const CompletedRound({
+    required this.round,
+    required this.completedAt,
+    required this.participants,
+  });
+
+  final int round;
+  final DateTime completedAt;
+  final int participants;
+}
+
 /// Everything the khatma screen shows.
 class KhatmaDetails {
   const KhatmaDetails({
@@ -112,12 +129,33 @@ class KhatmaDetails {
     required this.members,
     required this.claims,
     required this.myUserId,
+    this.completedRounds = const [],
   });
 
   final Khatma khatma;
   final List<Member> members;
   final List<Claim> claims;
   final String myUserId;
+
+  /// Oldest first.
+  final List<CompletedRound> completedRounds;
+
+  CompletedRound? get lastCompleted => completedRounds.lastOrNull;
+
+  /// The admin is asked what to do from 48 hours before the end date.
+  static const deadlineWarning = Duration(hours: 48);
+
+  bool deadlineNear(DateTime now) =>
+      khatma.isActive && !now.isBefore(khatma.endsAt.subtract(deadlineWarning));
+
+  bool deadlinePassed(DateTime now) =>
+      khatma.isActive && now.isAfter(khatma.endsAt);
+
+  /// Claimed shares that are not fully read yet.
+  List<Claim> get unfinishedClaims =>
+      claims.where((c) => !c.isComplete).toList();
+
+  int get unclaimedQuarters => 240 - quartersClaimed;
 
   Member? get me => members.where((m) => m.userId == myUserId).firstOrNull;
 
