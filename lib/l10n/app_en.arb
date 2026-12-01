@@ -166,5 +166,12 @@
   "personalPlan": "The whole plan",
   "cancelClaim": "Cancel",
   "cancelClaimConfirm": "Cancel your claim on {unit}?",
-  "copiedToShare": "Message copied. Open WhatsApp and paste it."
+  "copiedToShare": "Message copied. Open WhatsApp and paste it.",
+  "reminderTitle": "Time for your Quran reading",
+  "reminderBody": "Open the app and continue today's reading",
+  "reminderChannel": "Daily reading reminder",
+  "settingsReminder": "Daily reading reminder",
+  "settingsReminderOffHint": "Your phone reminds you at the same time every day",
+  "settingsReminderTime": "Reminder time",
+  "settingsReminderDenied": "Notifications are turned off for the app. Turn them on in your phone settings and try again."
 }

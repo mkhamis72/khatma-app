@@ -19,10 +19,15 @@ class AppSettings extends ChangeNotifier {
     : _nightMode = _prefs.getBool(_nightKey) ?? false,
       _fontSize =
           FontSize.values.asNameMap()[_prefs.getString(_fontKey)] ??
-          FontSize.large;
+          FontSize.large,
+      _reminderMinutes = _prefs.getInt(_reminderKey);
 
   static const _nightKey = 'nightMode';
   static const _fontKey = 'fontSize';
+  static const _reminderKey = 'reminderMinutes';
+
+  /// Suggested reminder time when it is first turned on: 8 PM.
+  static const defaultReminderMinutes = 20 * 60;
 
   static Future<AppSettings> load() async =>
       AppSettings._(await SharedPreferences.getInstance());
@@ -30,9 +35,24 @@ class AppSettings extends ChangeNotifier {
   final SharedPreferences _prefs;
   bool _nightMode;
   FontSize _fontSize;
+  int? _reminderMinutes;
 
   bool get nightMode => _nightMode;
   FontSize get fontSize => _fontSize;
+
+  /// Daily reading reminder, as minutes after midnight; null when off.
+  int? get reminderMinutes => _reminderMinutes;
+
+  set reminderMinutes(int? value) {
+    if (value == _reminderMinutes) return;
+    _reminderMinutes = value;
+    if (value == null) {
+      _prefs.remove(_reminderKey);
+    } else {
+      _prefs.setInt(_reminderKey, value);
+    }
+    notifyListeners();
+  }
 
   set nightMode(bool value) {
     if (value == _nightMode) return;

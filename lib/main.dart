@@ -5,6 +5,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'app_services.dart';
 import 'core/backend/backend_config.dart';
+import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
 import 'data/auth_service.dart';
 import 'data/supabase_khatma_repository.dart';
@@ -12,6 +13,11 @@ import 'data/supabase_khatma_repository.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final settings = await AppSettings.load();
+  final reminders = await LocalReminderService.create();
+  // Schedule again on every start so a changed time zone is picked up.
+  if (settings.reminderMinutes case final m?) {
+    reminders.scheduleDaily(m ~/ 60, m % 60).ignore();
+  }
   await Supabase.initialize(
     url: BackendConfig.supabaseUrl,
     publishableKey: BackendConfig.supabaseAnonKey,
@@ -27,6 +33,7 @@ Future<void> main() async {
           googleWebClientId: kIsWeb ? '' : BackendConfig.googleWebClientId,
         ),
         khatmas: SupabaseKhatmaRepository(client),
+        reminders: reminders,
         // Web invite links look like https://…/khatma-app/?code=ABC234
         inviteCode: Uri.base.queryParameters['code'],
       ),

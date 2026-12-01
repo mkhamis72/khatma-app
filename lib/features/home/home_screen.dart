@@ -83,8 +83,13 @@ class _HomeScreenState extends State<HomeScreen> {
             _HomeCard(
               icon: Icons.settings_rounded,
               title: l10n.homeSettings,
-              onTap: () =>
-                  open(SettingsScreen(settings: services.settings, auth: auth)),
+              onTap: () => open(
+                SettingsScreen(
+                  settings: services.settings,
+                  auth: auth,
+                  reminders: services.reminders,
+                ),
+              ),
             ),
           ],
         ),
