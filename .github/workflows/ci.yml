@@ -109,6 +109,40 @@ jobs:
             --title "أحدث نسخة تجريبية (${{ github.run_number }})" \
             --notes "نزّل ملف APK وافتحه على الموبايل لتثبيت التطبيق."
 
+  # Installs the APK on an Android emulator and opens it, so a crash at
+  # start shows up here instead of on a phone.
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: khatma-apk-${{ github.run_number }}
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          script: |
+            adb install -r khatma-${{ github.run_number }}.apk
+            adb logcat -c
+            adb shell monkey -p com.khatmaapp.khatma -c android.intent.category.LAUNCHER 1
+            sleep 30
+            adb logcat -d > logcat.txt || true
+            grep -E "FATAL EXCEPTION|AndroidRuntime|flutter|E/.*khatma" logcat.txt | head -200 || true
+            adb shell pidof com.khatmaapp.khatma
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: smoke-logcat-${{ github.run_number }}
+          path: logcat.txt
+
   # The web version, for iPhones and anyone without the Android app.
   web:
     runs-on: ubuntu-latest
