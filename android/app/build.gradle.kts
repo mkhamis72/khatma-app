@@ -15,8 +15,10 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "com.khatmaapp.khatma"
-    // flutter_local_notifications and androidx.core 1.19 need SDK 37.
-    compileSdk = maxOf(flutter.compileSdkVersion, 37)
+    // Stay on a released Android SDK: build 19, compiled against SDK 37,
+    // would not install on a Samsung S24 Ultra ("You can't install the app
+    // on your device") while builds against 36 do.
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
