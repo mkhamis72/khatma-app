@@ -129,7 +129,7 @@ class FakeKhatmaRepository implements KhatmaRepository {
   @override
   Future<KhatmaPreview> preview(String code) async {
     final k = khatmas.values
-        .where((k) => k.inviteCode == code.toUpperCase())
+        .where((k) => k.inviteCode == code.trim().toUpperCase())
         .firstOrNull;
     if (k == null) throw InviteNotFound();
     return KhatmaPreview(
@@ -143,7 +143,7 @@ class FakeKhatmaRepository implements KhatmaRepository {
   @override
   Future<MemberStatus> join(String code) async {
     final k = khatmas.values
-        .where((k) => k.inviteCode == code.toUpperCase())
+        .where((k) => k.inviteCode == code.trim().toUpperCase())
         .firstOrNull;
     if (k == null) throw InviteNotFound();
     final status = k.joinMode == JoinMode.link
@@ -176,6 +176,34 @@ class FakeKhatmaRepository implements KhatmaRepository {
   @override
   Future<void> unclaim(String claimId) async =>
       claims[_khatmaOfClaim(claimId)]!.removeWhere((c) => c.id == claimId);
+
+  @override
+  Future<void> releaseUnits(String claimId, QuarterRange units) async {
+    final list = claims[_khatmaOfClaim(claimId)]!;
+    final c = list.firstWhere((c) => c.id == claimId);
+    if (units.quarters.any(c.readQuarters.contains)) throw StateError('read');
+    list.remove(c);
+    if (units.first > c.range.first) {
+      list.add(
+        Claim(
+          id: c.id,
+          memberId: c.memberId,
+          range: QuarterRange(c.range.first, units.first - 1),
+          readQuarters: c.readQuarters.where((q) => q < units.first).toSet(),
+        ),
+      );
+    }
+    if (units.last < c.range.last) {
+      list.add(
+        Claim(
+          id: _id('c'),
+          memberId: c.memberId,
+          range: QuarterRange(units.last + 1, c.range.last),
+          readQuarters: c.readQuarters.where((q) => q > units.last).toSet(),
+        ),
+      );
+    }
+  }
 
   @override
   Future<void> setRead(

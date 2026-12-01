@@ -34,7 +34,11 @@ abstract class KhatmaRepository {
   /// Throws [ShareTaken] when someone claimed part of it first.
   Future<void> claim(Khatma khatma, String memberId, QuarterRange range);
 
+  /// Cancels a whole unread share.
   Future<void> unclaim(String claimId);
+
+  /// Cancels some unread units of a share, keeping the rest.
+  Future<void> releaseUnits(String claimId, QuarterRange units);
 
   Future<void> setRead(String claimId, Iterable<int> quarters, bool read);
 

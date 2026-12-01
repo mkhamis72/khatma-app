@@ -162,5 +162,7 @@
   "personalAllDone": "You completed the khatma! May Allah accept it 🤲",
   "personalBehind": "{n} days behind. No problem, continue from where you are",
   "personalOnTrack": "On schedule, may Allah bless it",
-  "personalPlan": "The whole plan"
+  "personalPlan": "The whole plan",
+  "cancelClaim": "Cancel",
+  "cancelClaimConfirm": "Cancel your claim on {unit}?"
 }

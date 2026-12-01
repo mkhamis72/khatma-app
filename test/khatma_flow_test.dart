@@ -79,7 +79,7 @@ void main() {
     await tester.tap(find.text('احجز'));
     await tester.pumpAndSettle();
     expect(repo.claims[k.id]!.single.range, QuarterRange(1, 16));
-    expect(find.text('نصيبك'), findsNWidgets(2));
+    expect(find.text('محمد'), findsNWidgets(2));
 
     // Mark the whole share as read.
     await tester.tap(find.text('الجزء ١'));
@@ -311,4 +311,52 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ختمتي'), findsNothing);
   });
+
+  testWidgets(
+    '+ claims a unit, name stays after reading, − only while unread',
+    (tester) async {
+      final id = await repo.create(
+        KhatmaDraft(
+          title: 'ختمة الأحزاب',
+          unit: DivisionUnit.hizb,
+          endsAt: DateTime(2030),
+        ),
+      );
+      await repo.addMemberWithoutApp(id, 'عمو');
+      final uncle = repo.members[id]!.last;
+      await repo.claim(
+        repo.khatmas[id]!,
+        uncle.id,
+        QuarterRange(5, 8),
+      ); // hizb 2
+      await repo.setRead(repo.claims[id]!.single.id, [5, 6, 7, 8], true);
+
+      await pumpApp(tester);
+      await tester.tap(find.text('ختمة جماعية'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('ختمة الأحزاب'));
+      await tester.pumpAndSettle();
+
+      // Read share keeps the reader's name, and has no (−).
+      expect(find.text('عمو'), findsOneWidget);
+      expect(find.text('اتقرأ'), findsOneWidget);
+      expect(find.byIcon(Icons.remove_rounded), findsNothing);
+
+      // (+) on hizb 1 claims it for me.
+      await tester.tap(find.byIcon(Icons.add_rounded).first);
+      await tester.pumpAndSettle();
+      final mine = repo.claims[id]!.firstWhere((c) => c.range.first == 1);
+      expect(mine.range, QuarterRange(1, 4));
+      expect(find.text('محمد'), findsOneWidget);
+
+      // (−) cancels it after confirming.
+      await tester.tap(find.byIcon(Icons.remove_rounded));
+      await tester.pumpAndSettle();
+      expect(find.text('تلغي حجز الحزب ١؟'), findsOneWidget);
+      await tester.tap(find.text('أيوه'));
+      await tester.pumpAndSettle();
+      expect(repo.claims[id]!.where((c) => c.range.first == 1), isEmpty);
+      expect(find.text('محمد'), findsNothing);
+    },
+  );
 }

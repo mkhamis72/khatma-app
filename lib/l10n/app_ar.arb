@@ -427,5 +427,14 @@
     }
   },
   "personalOnTrack": "ماشي في الميعاد، ربنا يبارك",
-  "personalPlan": "الخطة كلها"
+  "personalPlan": "الخطة كلها",
+  "cancelClaim": "إلغاء الحجز",
+  "cancelClaimConfirm": "تلغي حجز {unit}؟",
+  "@cancelClaimConfirm": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  }
 }
