@@ -6,6 +6,12 @@ older users: large text, big buttons, few steps.
 - **Stack:** Flutter (Android first, iOS later), Supabase (Auth, Postgres, Realtime) + FCM (coming).
 - **Mushaf:** King Fahd Complex Madani Mushaf, Hafs, 604 pages.
 
+## Web version
+
+For iPhones and anyone without the Android app:
+https://mkhamis72.github.io/khatma-app/ (published from `main` by CI).
+Invite links open it with `?code=…` and go straight to joining.
+
 ## Install the test build
 
 Open the [latest release](../../releases/tag/latest) on your phone, download

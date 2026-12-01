@@ -201,6 +201,46 @@ select pg_temp.expect_error($$
   where khatma_id = '77777777-7777-7777-7777-777777777777' and role = 'owner'
 $$, 'no claims after completion');
 
+-- Cancelling: whole units, only while unread; works from the middle too.
+insert into khatmas (id, title, division_unit, ends_at, invite_code)
+values ('99999999-9999-9999-9999-999999999999', 'إلغاء', 'juz', now() + interval '5 days', 'CANCEL');
+insert into claims (id, khatma_id, round, member_id, first_quarter, last_quarter)
+select '99999999-0000-0000-0000-000000000001', '99999999-9999-9999-9999-999999999999', 1, id, 1, 32
+from khatma_members where khatma_id = '99999999-9999-9999-9999-999999999999' and user_id = auth.uid();
+insert into reading_log (claim_id, quarter) values ('99999999-0000-0000-0000-000000000001', 30);
+select pg_temp.expect_error($$
+  select release_quarters('99999999-0000-0000-0000-000000000001', 25, 32)
+$$, 'cannot cancel a unit with reading');
+delete from claims where id = '99999999-0000-0000-0000-000000000001';
+select pg_temp.expect((select count(*) from claims where id = '99999999-0000-0000-0000-000000000001') = 1,
+  'cannot delete a share with reading');
+select release_quarters('99999999-0000-0000-0000-000000000001', 9, 16);
+select pg_temp.expect(
+  (select string_agg(first_quarter || '-' || last_quarter, ',' order by first_quarter) from claims
+   where khatma_id = '99999999-9999-9999-9999-999999999999') = '1-8,17-32',
+  'cancel juz 2 from the middle of juz 1-4');
+select pg_temp.expect(
+  (select c.first_quarter from reading_log r join claims c on c.id = r.claim_id
+   where r.quarter = 30 and c.khatma_id = '99999999-9999-9999-9999-999999999999') = 17,
+  'reading log moved with the later part');
+select release_quarters('99999999-0000-0000-0000-000000000001', 1, 8);
+select pg_temp.expect(
+  (select count(*) from claims where khatma_id = '99999999-9999-9999-9999-999999999999') = 1,
+  'cancelling the whole unread part removes it');
+select id as later_part from claims
+where khatma_id = '99999999-9999-9999-9999-999999999999' \gset
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect_error(format('select release_quarters(%L, 17, 24)', :'later_part'), 'outsider cannot cancel');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+
+-- New invite codes avoid look-alike characters; typing is forgiving.
+select pg_temp.expect(
+  (select bool_and(new_invite_code() ~ '^[2-9A-HJKMNP-Z]{6}$') from generate_series(1, 200)),
+  'new codes have no 0/O/1/I/L');
+update khatmas set invite_code = 'A0B1C2' where id = '99999999-9999-9999-9999-999999999999';
+select pg_temp.expect((select count(*) from preview_khatma(' aob ic2')) = 1,
+  'old code found when typed with O and I');
+
 -- Admin postpones the end date.
 update khatmas set ends_at = ends_at + interval '3 days' where id = '11111111-1111-1111-1111-111111111111';
 select pg_temp.expect(true, 'admin postpones');

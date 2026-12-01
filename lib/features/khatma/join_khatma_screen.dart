@@ -7,19 +7,30 @@ import '../../l10n/app_localizations.dart';
 import 'labels.dart';
 
 class JoinKhatmaScreen extends StatefulWidget {
-  const JoinKhatmaScreen({super.key, required this.services});
+  const JoinKhatmaScreen({super.key, required this.services, this.initialCode});
 
   final AppServices services;
+
+  /// From an invite link: filled in and looked up right away.
+  final String? initialCode;
 
   @override
   State<JoinKhatmaScreen> createState() => _JoinKhatmaScreenState();
 }
 
 class _JoinKhatmaScreenState extends State<JoinKhatmaScreen> {
-  final _code = TextEditingController();
+  late final _code = TextEditingController(text: widget.initialCode);
   KhatmaPreview? _preview;
   String? _error;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialCode != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _find());
+    }
+  }
 
   @override
   void dispose() {

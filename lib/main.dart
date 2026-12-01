@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -22,9 +23,12 @@ Future<void> main() async {
         settings: settings,
         auth: SupabaseAuthService(
           client,
-          googleWebClientId: BackendConfig.googleWebClientId,
+          // Google on the web needs its own setup; the name path works there.
+          googleWebClientId: kIsWeb ? '' : BackendConfig.googleWebClientId,
         ),
         khatmas: SupabaseKhatmaRepository(client),
+        // Web invite links look like https://…/khatma-app/?code=ABC234
+        inviteCode: Uri.base.queryParameters['code'],
       ),
     ),
   );

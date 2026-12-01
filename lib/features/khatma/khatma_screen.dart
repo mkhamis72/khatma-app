@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app_services.dart';
+import '../../core/backend/backend_config.dart';
+import '../../core/utils/share.dart';
 import '../../data/khatma_repository.dart';
 import '../../domain/khatma/division_unit.dart';
 import '../../domain/khatma/khatma.dart';
@@ -13,10 +15,6 @@ import '../../l10n/app_localizations.dart';
 import 'completion_screen.dart';
 import 'labels.dart';
 import 'members_screen.dart';
-
-/// Where testers download the app from, used in invite messages.
-const kAppDownloadLink =
-    'https://github.com/mkhamis72/khatma-app/releases/latest';
 
 /// One khatma: dedication, progress, and every unit with who has it.
 class KhatmaScreen extends StatefulWidget {
@@ -126,6 +124,46 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
     );
   }
 
+  /// The (+) button: claim one unit for myself right away.
+  Future<void> _quickClaim(KhatmaDetails d, QuarterRange unitRange) async {
+    final me = d.me;
+    if (me == null) return;
+    await _act(() => _repo.claim(d.khatma, me.id, unitRange));
+  }
+
+  /// The (−) button: cancel one unread unit, after a confirmation.
+  Future<void> _cancelUnit(KhatmaDetails d, QuarterRange unitRange) async {
+    final l10n = AppLocalizations.of(context);
+    final claim = d.claimAt(unitRange.first);
+    if (claim == null) return;
+    final label = unitLabel(
+      l10n,
+      d.khatma.unit,
+      unitIndexOf(d.khatma.unit, unitRange.first),
+    );
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(
+          l10n.cancelClaimConfirm(label),
+          style: Theme.of(context).textTheme.titleMedium,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.yes),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    await _act(() => _repo.releaseUnits(claim.id, unitRange));
+  }
+
   /// Runs a change, shows a message on failure, then reloads.
   Future<void> _act(Future<void> Function() action) async {
     final l10n = AppLocalizations.of(context);
@@ -144,12 +182,17 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
     final l10n = AppLocalizations.of(context);
     final k = d.khatma;
     final dedication = dedicationLine(l10n, k.dedicationType, k.dedicationName);
-    SharePlus.instance.share(
+    final link = Uri.parse(BackendConfig.webAppUrl)
+        .replace(queryParameters: {'code': k.inviteCode})
+        .toString();
+    shareOrCopy(
+      context,
       ShareParams(
         text: l10n.inviteMessage(
           k.title,
           dedication == null ? '' : ' $dedication',
-          kAppDownloadLink,
+          link,
+          BackendConfig.androidDownloadUrl,
           k.inviteCode,
         ),
       ),
@@ -254,6 +297,8 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                 ),
               ),
               onTap: (r) => _onUnitTap(d, r),
+              onAdd: (r) => _quickClaim(d, r),
+              onRemove: (r) => _cancelUnit(d, r),
             ),
           ),
         },
@@ -373,11 +418,15 @@ class _UnitList extends StatelessWidget {
     required this.details,
     required this.header,
     required this.onTap,
+    required this.onAdd,
+    required this.onRemove,
   });
 
   final KhatmaDetails details;
   final Widget header;
   final ValueChanged<QuarterRange> onTap;
+  final ValueChanged<QuarterRange> onAdd;
+  final ValueChanged<QuarterRange> onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -390,6 +439,8 @@ class _UnitList extends StatelessWidget {
               details: details,
               index: i,
               onTap: () => onTap(QuarterRange.ofUnits(unit, i)),
+              onAdd: () => onAdd(QuarterRange.ofUnits(unit, i)),
+              onRemove: () => onRemove(QuarterRange.ofUnits(unit, i)),
             ),
     );
   }
@@ -400,11 +451,15 @@ class _UnitTile extends StatelessWidget {
     required this.details,
     required this.index,
     required this.onTap,
+    required this.onAdd,
+    required this.onRemove,
   });
 
   final KhatmaDetails details;
   final int index;
   final VoidCallback onTap;
+  final VoidCallback onAdd;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -416,32 +471,25 @@ class _UnitTile extends StatelessWidget {
     final claim = details.claimAt(range.first);
     final owner = claim == null ? null : details.memberById(claim.memberId);
     final isMine = owner != null && owner.userId == details.myUserId;
+    final canAct = owner != null && (isMine || details.iAmAdmin);
     final read = claim == null
         ? 0
         : range.quarters.where(claim.readQuarters.contains).length;
     final done = claim != null && read == range.length;
+    final active = details.khatma.isActive;
 
-    final (Color bg, Color fg, String status) = switch ((claim, done, isMine)) {
-      (null, _, _) => (
-        scheme.surfaceContainerLow,
-        scheme.onSurface,
-        l10n.unitFree,
-      ),
-      (_, true, _) => (
-        scheme.primaryContainer,
-        scheme.onPrimaryContainer,
-        l10n.unitDone,
-      ),
-      (_, _, true) => (
-        scheme.tertiaryContainer,
-        scheme.onTertiaryContainer,
-        l10n.unitMine,
-      ),
-      _ => (
-        scheme.secondaryContainer,
-        scheme.onSecondaryContainer,
-        owner?.displayName ?? '',
-      ),
+    final (Color bg, Color fg) = switch ((claim, done, isMine)) {
+      (null, _, _) => (scheme.surfaceContainerLow, scheme.onSurface),
+      (_, true, _) => (scheme.primaryContainer, scheme.onPrimaryContainer),
+      (_, _, true) => (scheme.tertiaryContainer, scheme.onTertiaryContainer),
+      _ => (scheme.secondaryContainer, scheme.onSecondaryContainer),
+    };
+
+    final String status = switch ((owner, done, read)) {
+      (null, _, _) => l10n.unitFree,
+      (_, true, _) => l10n.unitDone,
+      (_, _, > 0) => '${n(read)}/${n(range.length)}',
+      _ => '',
     };
 
     return Card(
@@ -449,9 +497,9 @@ class _UnitTile extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: details.khatma.isActive ? onTap : null,
+        onTap: active ? onTap : null,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 12, 8, 12),
           child: Row(
             children: [
               Expanded(
@@ -466,26 +514,59 @@ class _UnitTile extends StatelessWidget {
                       startsAt(l10n, range.first),
                       style: theme.textTheme.bodyMedium?.copyWith(color: fg),
                     ),
+                    // The reader's name stays, before and after reading.
+                    if (owner != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 4),
+                        child: Row(
+                          children: [
+                            Icon(
+                              done
+                                  ? Icons.check_circle_rounded
+                                  : Icons.person_rounded,
+                              color: fg,
+                              size: 22,
+                            ),
+                            const SizedBox(width: 6),
+                            Flexible(
+                              child: Text(
+                                owner.displayName,
+                                style: theme.textTheme.titleMedium?.copyWith(
+                                  color: fg,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                   ],
                 ),
               ),
               const SizedBox(width: 8),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  if (done)
-                    Icon(Icons.check_circle_rounded, color: fg, size: 30),
-                  Text(
-                    status,
-                    style: theme.textTheme.titleMedium?.copyWith(color: fg),
-                  ),
-                  if (claim != null && !done && read > 0)
-                    Text(
-                      '${n(read)}/${n(range.length)}',
-                      style: theme.textTheme.bodyMedium?.copyWith(color: fg),
-                    ),
-                ],
-              ),
+              if (status.isNotEmpty)
+                Text(
+                  status,
+                  style: theme.textTheme.titleMedium?.copyWith(color: fg),
+                ),
+              const SizedBox(width: 4),
+              if (active && claim == null)
+                IconButton.filled(
+                  tooltip: l10n.claimSubmit,
+                  iconSize: 32,
+                  onPressed: onAdd,
+                  icon: const Icon(Icons.add_rounded),
+                )
+              else if (active && canAct && read == 0)
+                IconButton.outlined(
+                  tooltip: l10n.cancelClaim,
+                  iconSize: 32,
+                  color: fg,
+                  onPressed: onRemove,
+                  icon: const Icon(Icons.remove_rounded),
+                )
+              else
+                const SizedBox(width: 48),
             ],
           ),
         ),
@@ -699,15 +780,18 @@ class _ReadingSheetState extends State<_ReadingSheet> {
               ),
               subtitle: Text(startsAt(l10n, q)),
             ),
-          const SizedBox(height: 8),
-          TextButton.icon(
-            onPressed: _release,
-            icon: Icon(Icons.close_rounded, color: theme.colorScheme.error),
-            label: Text(
-              l10n.readingRelease,
-              style: TextStyle(color: theme.colorScheme.error),
+          // A share can only be cancelled while nothing in it is read.
+          if (_read.isEmpty) ...[
+            const SizedBox(height: 8),
+            TextButton.icon(
+              onPressed: _release,
+              icon: Icon(Icons.close_rounded, color: theme.colorScheme.error),
+              label: Text(
+                l10n.readingRelease,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

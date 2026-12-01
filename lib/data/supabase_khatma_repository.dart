@@ -341,6 +341,12 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
       _client.from('claims').delete().eq('id', claimId);
 
   @override
+  Future<void> releaseUnits(String claimId, QuarterRange units) => _client.rpc(
+    'release_quarters',
+    params: {'claim': claimId, 'first_q': units.first, 'last_q': units.last},
+  );
+
+  @override
   Future<void> setRead(
     String claimId,
     Iterable<int> quarters,
