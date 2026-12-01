@@ -5,6 +5,8 @@ import '../../domain/khatma/daily_plan.dart';
 import '../../domain/khatma/khatma.dart';
 import '../../domain/khatma/quarter_range.dart';
 import '../../l10n/app_localizations.dart';
+import '../../domain/quran/reading_tracker.dart';
+import '../mushaf/mushaf_screen.dart';
 import 'completion_screen.dart';
 import 'labels.dart';
 
@@ -104,6 +106,28 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
     }
   }
 
+  /// Reads today's portion in the Mushaf; quarters are marked as pages turn.
+  Future<void> _readInMushaf(
+    KhatmaDetails d,
+    ({int first, int last}) portion,
+  ) async {
+    final claim = d.claims.single;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => MushafScreen(
+          settings: widget.services.settings,
+          tracker: ReadingTracker(
+            QuarterRange(portion.first, portion.last),
+            alreadyRead: claim.readQuarters,
+          ),
+          onRead: (quarters, read) =>
+              widget.services.khatmas.setRead(claim.id, quarters, read),
+        ),
+      ),
+    );
+    await _load();
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -130,6 +154,7 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
                 today: widget.clock(),
                 busy: _busy,
                 onRead: (p) => _markRead(d, p),
+                onOpenMushaf: (p) => _readInMushaf(d, p),
               ),
       ),
     );
@@ -175,12 +200,14 @@ class _PlanView extends StatelessWidget {
     required this.today,
     required this.busy,
     required this.onRead,
+    required this.onOpenMushaf,
   });
 
   final KhatmaDetails details;
   final DateTime today;
   final bool busy;
   final ValueChanged<({int first, int last})> onRead;
+  final ValueChanged<({int first, int last})> onOpenMushaf;
 
   @override
   Widget build(BuildContext context) {
@@ -255,6 +282,15 @@ class _PlanView extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   FilledButton.icon(
+                    onPressed: busy ? null : () => onOpenMushaf(plan[next]),
+                    icon: const Icon(Icons.menu_book_rounded),
+                    label: Text(
+                      l10n.readingOpenMushaf,
+                      style: const TextStyle(fontSize: 20),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
                     onPressed: busy ? null : () => onRead(plan[next]),
                     icon: const Icon(Icons.check_rounded),
                     label: Text(

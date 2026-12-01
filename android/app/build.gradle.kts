@@ -15,8 +15,10 @@ val keyProperties = Properties().apply {
 
 android {
     namespace = "com.khatmaapp.khatma"
-    // flutter_local_notifications and androidx.core 1.19 need SDK 37.
-    compileSdk = maxOf(flutter.compileSdkVersion, 37)
+    // Stay on a released Android SDK: build 19, compiled against SDK 37,
+    // would not install on a Samsung S24 Ultra ("You can't install the app
+    // on your device") while builds against 36 do.
+    compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -71,4 +73,9 @@ flutter {
 
 dependencies {
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
+    // With desugaring on, Flutter apps can crash at start on phones that
+    // ship window extensions (Samsung and others) unless WindowManager is
+    // bundled. See the flutter_local_notifications README.
+    implementation("androidx.window:window:1.5.1")
+    implementation("androidx.window:window-java:1.5.1")
 }

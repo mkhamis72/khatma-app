@@ -48,6 +48,11 @@ void main() {
     );
     await tester.pumpAndSettle();
 
+    await tester.scrollUntilVisible(
+      find.text('الإعدادات'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('الوضع الليلي'));
@@ -129,6 +134,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('الإعدادات'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('اسمك'));
@@ -172,6 +182,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('الإعدادات'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     expect(find.text('تسجيل الخروج'), findsNothing);
@@ -203,6 +218,11 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('الإعدادات'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('احفظ حسابك بجوجل'));

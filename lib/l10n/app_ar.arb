@@ -237,8 +237,12 @@
   "@unitInJuz": {
     "description": "Prefixes a hizb, half or quarter label with its juz.",
     "placeholders": {
-      "juz": {"type": "String"},
-      "label": {"type": "String"}
+      "juz": {
+        "type": "String"
+      },
+      "label": {
+        "type": "String"
+      }
     }
   },
   "unitStartsAt": "من {surah} آية {ayah} - صفحة {page}",
@@ -456,5 +460,32 @@
   "settingsReminderOffHint": "الموبايل يفكّرك كل يوم في نفس الميعاد",
   "settingsReminderTime": "ميعاد التذكير",
   "settingsReminderDenied": "الإشعارات مقفولة للتطبيق. افتحها من إعدادات الموبايل وجرّب تاني.",
-  "pushChannel": "أخبار الختمات"
+  "pushChannel": "أخبار الختمات",
+  "mushafTitle": "المصحف",
+  "mushafSurah": "سُورَةُ {name}",
+  "@mushafSurah": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafPrintedLines": "شكل المصحف المطبوع",
+  "mushafLargeText": "خط كبير",
+  "mushafMarkedRead": "اتسجّل إنك قريت {unit}",
+  "@mushafMarkedRead": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "undo": "تراجع",
+  "mushafFinishShare": "خلّصت النصيب",
+  "mushafShareDone": "خلّصت نصيبك. تقبّل الله منك",
+  "readingOpenMushaf": "اقرأ في المصحف",
+  "homeMushaf": "المصحف",
+  "homeMushafHint": "اقرأ من حيث وقفت",
+  "settingsMushafSource": "مصدر المصحف",
+  "settingsMushafSourceText": "نص المصحف وخط حفص العثماني (الإصدار ٣٫٠) من مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، بترتيب صفحات وسطور مصحف المدينة. البيانات مجمّعة عن طريق quran.ws (CC BY 4.0)."
 }

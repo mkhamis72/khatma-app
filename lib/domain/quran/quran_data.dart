@@ -244,7 +244,7 @@ const List<(int, int, int)> kQuarterStarts = [
   (87, 1, 591),
   (90, 1, 594),
   (94, 1, 596),
-  (100, 9, 599),
+  (100, 9, 600),
 ];
 
 /// Surah names (with tashkeel) and ayah counts, indexed 0..113.

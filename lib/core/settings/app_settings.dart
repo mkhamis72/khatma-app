@@ -68,6 +68,18 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Mushaf page the reader last had open (1..604).
+  int get lastMushafPage => _prefs.getInt('lastMushafPage') ?? 1;
+  set lastMushafPage(int page) => _prefs.setInt('lastMushafPage', page);
+
+  /// Mushaf shown as large flowing text instead of the printed lines.
+  bool get mushafLargeText => _prefs.getBool('mushafLargeText') ?? false;
+  set mushafLargeText(bool value) {
+    if (value == mushafLargeText) return;
+    _prefs.setBool('mushafLargeText', value);
+    notifyListeners();
+  }
+
   /// Last completed round of a khatma whose celebration this device showed.
   int seenRound(String khatmaId) => _prefs.getInt('seenRound:$khatmaId') ?? 0;
 

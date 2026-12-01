@@ -1,12 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/settings/app_settings.dart';
 import '../../core/utils/arabic_numbers.dart';
 import '../../domain/quran/quran.dart';
 import '../../l10n/app_localizations.dart';
+import '../mushaf/mushaf_screen.dart';
 
 /// Lists the 30 juz and, inside each, its 8 quarters with where they start.
+/// Tapping a quarter opens the Mushaf at its page.
 class QuranIndexScreen extends StatelessWidget {
-  const QuranIndexScreen({super.key});
+  const QuranIndexScreen({super.key, this.settings});
+
+  final AppSettings? settings;
 
   @override
   Widget build(BuildContext context) {
@@ -47,6 +52,19 @@ class QuranIndexScreen extends StatelessWidget {
                       n(q.startPage),
                     ),
                   ),
+                  trailing: settings == null
+                      ? null
+                      : const Icon(Icons.menu_book_rounded),
+                  onTap: settings == null
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(
+                            builder: (_) => MushafScreen(
+                              settings: settings!,
+                              initialPage: q.startPage,
+                            ),
+                          ),
+                        ),
                 ),
             ],
           );
