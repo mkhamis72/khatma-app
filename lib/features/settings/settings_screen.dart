@@ -10,6 +10,45 @@ class SettingsScreen extends StatelessWidget {
   final AppSettings settings;
   final AuthService auth;
 
+  Future<void> _linkGoogle(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final result = await auth.continueWithGoogle();
+      final text = switch (result) {
+        GoogleResult.ok => l10n.googleLinked,
+        GoogleResult.alreadyUsed => l10n.googleAlreadyUsed,
+        GoogleResult.canceled => null,
+      };
+      if (text != null) messenger.showSnackBar(SnackBar(content: Text(text)));
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
+    }
+  }
+
+  Future<void> _signOut(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        content: Text(l10n.settingsSignOutConfirm),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(l10n.yes),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    Navigator.of(context).popUntil((r) => r.isFirst);
+    await auth.signOut();
+  }
+
   Future<void> _editName(BuildContext context) async {
     final l10n = AppLocalizations.of(context);
     final name = await showDialog<String>(
@@ -55,6 +94,34 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(Icons.edit_rounded),
               onTap: () => _editName(context),
             ),
+            if (auth.isGuest && auth.googleAvailable)
+              ListTile(
+                leading: const Icon(Icons.account_circle_rounded, size: 32),
+                title: Text(
+                  l10n.settingsLinkGoogle,
+                  style: theme.textTheme.titleLarge,
+                ),
+                subtitle: Text(l10n.settingsLinkGoogleHint),
+                onTap: () => _linkGoogle(context),
+              ),
+            if (!auth.isGuest && auth.email != null) ...[
+              ListTile(
+                leading: const Icon(Icons.account_circle_rounded, size: 32),
+                title: Text(
+                  l10n.settingsGoogleLinked,
+                  style: theme.textTheme.titleLarge,
+                ),
+                subtitle: Text(auth.email!),
+              ),
+              ListTile(
+                leading: const Icon(Icons.logout_rounded, size: 32),
+                title: Text(
+                  l10n.settingsSignOut,
+                  style: theme.textTheme.titleLarge,
+                ),
+                onTap: () => _signOut(context),
+              ),
+            ],
             const Divider(),
             SwitchListTile(
               secondary: const Icon(Icons.dark_mode_rounded, size: 32),

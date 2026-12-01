@@ -13,4 +13,12 @@ abstract final class BackendConfig {
     'SUPABASE_ANON_KEY',
     defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1teGV4cmt4b2dpa2xtanFxcXFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMTg0MTQsImV4cCI6MjExMTY5NDQxNH0.j50oAXhax3itgfFH80SEOgINv0gUFoClKr_U0hJVoOU',
   );
+
+  /// OAuth "Web application" client id from Google Cloud (public; the
+  /// secret lives only in Supabase). Google sign-in is hidden if empty.
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue:
+        '588360043380-uv9i8vtri9hnuksqt8fgr1jpfh0uf13a.apps.googleusercontent.com',
+  );
 }

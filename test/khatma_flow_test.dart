@@ -5,6 +5,8 @@ import 'package:khatma/core/settings/app_settings.dart';
 import 'package:khatma/domain/khatma/division_unit.dart';
 import 'package:khatma/domain/khatma/khatma.dart';
 import 'package:khatma/domain/khatma/quarter_range.dart';
+import 'package:khatma/features/khatma/khatma_screen.dart';
+import 'package:khatma/features/khatma/personal_khatma_screen.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -159,5 +161,154 @@ void main() {
 
     expect(find.text('ختمة الجمعة'), findsOneWidget); // back on the list
     expect(find.text('اتقرأ ٠ من ٢٤٠ ربع'), findsOneWidget);
+  });
+
+  testWidgets('admin is asked to postpone or reopen 48h before the end', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 10, 12);
+    final id = await repo.create(
+      KhatmaDraft(
+        title: 'ختمة قربت',
+        unit: DivisionUnit.juz,
+        endsAt: now.add(const Duration(hours: 30)),
+      ),
+    );
+    await repo.addMemberWithoutApp(id, 'خالتي');
+    final aunt = repo.members[id]!.last;
+    await repo.claim(repo.khatmas[id]!, aunt.id, QuarterRange(1, 16));
+    await repo.setRead(repo.claims[id]!.single.id, [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+    ], true);
+
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(KhatmaApp(services: services));
+    await tester.pumpAndSettle();
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) =>
+            KhatmaScreen(services: services, khatmaId: id, clock: () => now),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('فاضل أقل من يومين على آخر ميعاد'), findsOneWidget);
+    expect(
+      find.text('١ نصيب لسه مخلصش، و٢٢٤ ربع لسه محدش حجزه'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.text('افتح الأنصبة المتأخرة'));
+    await tester.pumpAndSettle();
+    expect(find.text('خالتي'), findsWidgets);
+    await tester.tap(find.text('افتحه'));
+    await tester.pumpAndSettle();
+    expect(repo.reopened, hasLength(1));
+  });
+
+  testWidgets('no deadline card for members or when far from the end', (
+    tester,
+  ) async {
+    final now = DateTime(2026, 12, 10, 12);
+    final id = await repo.create(
+      KhatmaDraft(
+        title: 'لسه بدري',
+        unit: DivisionUnit.juz,
+        endsAt: now.add(const Duration(days: 5)),
+      ),
+    );
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.6;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(KhatmaApp(services: services));
+    await tester.pumpAndSettle();
+    tester
+        .state<NavigatorState>(find.byType(Navigator).first)
+        .push(
+          MaterialPageRoute<void>(
+            builder: (_) => KhatmaScreen(
+              services: services,
+              khatmaId: id,
+              clock: () => now,
+            ),
+          ),
+        );
+    await tester.pumpAndSettle();
+    expect(find.text('أجّل الميعاد'), findsNothing);
+  });
+
+  testWidgets('a completed khatma shows the dua and card once', (tester) async {
+    final id = await repo.create(
+      KhatmaDraft(
+        title: 'ختمة جدو',
+        unit: DivisionUnit.juz,
+        endsAt: DateTime(2030),
+        dedicationType: DedicationType.deceased,
+        dedicationName: 'جدو',
+      ),
+    );
+    repo.completeOnce(id);
+    await pumpApp(tester);
+    await tester.tap(find.text('ختمة جماعية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ختمة جدو'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('دعاء ختم القرآن'), findsOneWidget);
+    expect(find.text('تمّت الختمة بحمد الله'), findsOneWidget);
+    expect(find.text('على روح جدو'), findsWidgets);
+    expect(services.settings.seenRound(id), 1);
+
+    // Back to the khatma: it says complete, and does not pop up again.
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('دعاء ختم القرآن'), findsNothing);
+    expect(find.text('تمّت الختمة بحمد الله'), findsOneWidget);
+    expect(find.text('اتقرأ ٢٤٠ من ٢٤٠ ربع'), findsOneWidget);
+  });
+
+  testWidgets('personal khatma: start a 30-day plan and read today', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => PersonalKhatmaScreen(
+          services: services,
+          clock: () => DateTime(2026, 12, 3, 10),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('٣٠ يوم'));
+    await tester.pumpAndSettle();
+    expect(find.text('ورد النهارده · اليوم ١'), findsOneWidget);
+    expect(find.textContaining('عليك ٢ يوم متأخر'), findsOneWidget);
+
+    await tester.tap(find.text('قرأت الورد ده'));
+    await tester.pumpAndSettle();
+    expect(find.text('ورد النهارده · اليوم ٢'), findsOneWidget);
+    expect(find.text('اتقرأ ٨ من ٢٤٠ ربع'), findsOneWidget);
+  });
+
+  testWidgets('group list does not show personal khatmas', (tester) async {
+    await repo.createPersonal(title: 'ختمتي', days: 30);
+    await pumpApp(tester);
+    await tester.tap(find.text('ختمة جماعية'));
+    await tester.pumpAndSettle();
+    expect(find.text('ختمتي'), findsNothing);
   });
 }

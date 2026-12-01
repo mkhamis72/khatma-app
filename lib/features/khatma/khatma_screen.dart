@@ -10,6 +10,7 @@ import '../../domain/khatma/khatma.dart';
 import '../../domain/khatma/quarter_range.dart';
 import '../../domain/quran/quran.dart';
 import '../../l10n/app_localizations.dart';
+import 'completion_screen.dart';
 import 'labels.dart';
 import 'members_screen.dart';
 
@@ -23,10 +24,14 @@ class KhatmaScreen extends StatefulWidget {
     super.key,
     required this.services,
     required this.khatmaId,
+    this.clock = DateTime.now,
   });
 
   final AppServices services;
   final String khatmaId;
+
+  /// For tests.
+  final DateTime Function() clock;
 
   @override
   State<KhatmaScreen> createState() => _KhatmaScreenState();
@@ -65,10 +70,60 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
           _details = d;
           _error = null;
         });
+        _celebrateIfNew(d);
       }
     } catch (e) {
       if (mounted) setState(() => _error = e);
     }
+  }
+
+  /// Opens the completion screen once per finished round on this device.
+  void _celebrateIfNew(KhatmaDetails d) {
+    final last = d.lastCompleted;
+    final settings = widget.services.settings;
+    if (last == null || settings.seenRound(d.khatma.id) >= last.round) return;
+    settings.markRoundSeen(d.khatma.id, last.round);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => CompletionScreen(khatma: d.khatma, round: last),
+        ),
+      );
+    });
+  }
+
+  Future<void> _postpone(KhatmaDetails d) async {
+    final l10n = AppLocalizations.of(context);
+    final now = widget.clock();
+    final today = DateTime(now.year, now.month, now.day);
+    final current = d.khatma.endsAt;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: (current.isAfter(today) ? current : today).add(
+        const Duration(days: 3),
+      ),
+      firstDate: today.add(const Duration(days: 1)),
+      lastDate: today.add(const Duration(days: 365)),
+    );
+    if (picked == null || !mounted) return;
+    final endsAt = DateTime(picked.year, picked.month, picked.day, 23, 59);
+    final messenger = ScaffoldMessenger.of(context);
+    final text = l10n.postponed(formatDate(context, endsAt));
+    await _act(() => _repo.postpone(d.khatma.id, endsAt));
+    messenger.showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  Future<void> _reopenLate(KhatmaDetails d) async {
+    await showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _ReopenSheet(
+        details: d,
+        onReopen: (claim) => _act(() => _repo.reopenClaim(claim.id)),
+      ),
+    );
   }
 
   /// Runs a change, shows a message on failure, then reloads.
@@ -183,7 +238,21 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
             onRefresh: _load,
             child: _UnitList(
               details: d,
-              header: _Header(details: d, onInvite: () => _invite(d)),
+              header: _Header(
+                details: d,
+                now: widget.clock(),
+                onInvite: () => _invite(d),
+                onPostpone: () => _postpone(d),
+                onReopen: () => _reopenLate(d),
+                onOpenCompletion: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => CompletionScreen(
+                      khatma: d.khatma,
+                      round: d.lastCompleted!,
+                    ),
+                  ),
+                ),
+              ),
               onTap: (r) => _onUnitTap(d, r),
             ),
           ),
@@ -194,10 +263,21 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({required this.details, required this.onInvite});
+  const _Header({
+    required this.details,
+    required this.now,
+    required this.onInvite,
+    required this.onPostpone,
+    required this.onReopen,
+    required this.onOpenCompletion,
+  });
 
   final KhatmaDetails details;
+  final DateTime now;
   final VoidCallback onInvite;
+  final VoidCallback onPostpone;
+  final VoidCallback onReopen;
+  final VoidCallback onOpenCompletion;
 
   @override
   Widget build(BuildContext context) {
@@ -210,6 +290,24 @@ class _Header extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (details.iAmAdmin && details.deadlineNear(now))
+            _DeadlineCard(
+              details: details,
+              passed: details.deadlinePassed(now),
+              onPostpone: onPostpone,
+              onReopen: onReopen,
+            ),
+          if (k.isCompleted)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child: Text(
+                l10n.completedTitle,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  color: theme.colorScheme.primary,
+                ),
+              ),
+            ),
           if (dedication != null)
             Text(
               dedication,
@@ -225,15 +323,29 @@ class _Header extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ),
+          if (details.lastCompleted != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: OutlinedButton.icon(
+                onPressed: onOpenCompletion,
+                icon: const Icon(Icons.auto_awesome_rounded),
+                label: Text(l10n.completedOpen),
+              ),
+            ),
           const SizedBox(height: 16),
           LinearProgressIndicator(
-            value: details.quartersRead / Quran.quarterCount,
+            value:
+                (k.isCompleted ? Quran.quarterCount : details.quartersRead) /
+                Quran.quarterCount,
             minHeight: 12,
             borderRadius: BorderRadius.circular(6),
           ),
           const SizedBox(height: 8),
           Text(
-            l10n.khatmaProgress(n(details.quartersRead), n(Quran.quarterCount)),
+            l10n.khatmaProgress(
+              n(k.isCompleted ? Quran.quarterCount : details.quartersRead),
+              n(Quran.quarterCount),
+            ),
             style: theme.textTheme.titleMedium,
           ),
           Text(l10n.khatmaEnds(formatDate(context, k.endsAt))),
@@ -596,6 +708,124 @@ class _ReadingSheetState extends State<_ReadingSheet> {
               style: TextStyle(color: theme.colorScheme.error),
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Asks admins, from 48 hours before the end date, to postpone or to
+/// reopen late shares. Nothing changes until they choose.
+class _DeadlineCard extends StatelessWidget {
+  const _DeadlineCard({
+    required this.details,
+    required this.passed,
+    required this.onPostpone,
+    required this.onReopen,
+  });
+
+  final KhatmaDetails details;
+  final bool passed;
+  final VoidCallback onPostpone;
+  final VoidCallback onReopen;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final late = details.unfinishedClaims.length;
+    return Card(
+      color: scheme.errorContainer,
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              passed ? l10n.deadlinePassed : l10n.deadlineNear,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: scheme.onErrorContainer,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              l10n.deadlineStatus(n(late), n(details.unclaimedQuarters)),
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: scheme.onErrorContainer,
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: onPostpone,
+              icon: const Icon(Icons.event_repeat_rounded),
+              label: Text(l10n.deadlinePostpone),
+            ),
+            if (late > 0) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                onPressed: onReopen,
+                icon: const Icon(Icons.lock_open_rounded),
+                label: Text(l10n.deadlineReopen),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReopenSheet extends StatefulWidget {
+  const _ReopenSheet({required this.details, required this.onReopen});
+
+  final KhatmaDetails details;
+  final Future<void> Function(Claim claim) onReopen;
+
+  @override
+  State<_ReopenSheet> createState() => _ReopenSheetState();
+}
+
+class _ReopenSheetState extends State<_ReopenSheet> {
+  final _done = <String>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final d = widget.details;
+    return SafeArea(
+      child: ListView(
+        shrinkWrap: true,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        children: [
+          Text(l10n.reopenTitle, style: theme.textTheme.headlineSmall),
+          const SizedBox(height: 4),
+          Text(l10n.reopenHint, style: theme.textTheme.bodyLarge),
+          const SizedBox(height: 12),
+          for (final c in d.unfinishedClaims)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                d.memberById(c.memberId)?.displayName ?? '',
+                style: theme.textTheme.titleLarge,
+              ),
+              subtitle: Text(
+                '${rangeLabel(l10n, d.khatma.unit, c.range)}\n'
+                '${l10n.reopenProgress(n(c.readQuarters.length), n(c.range.length))}',
+              ),
+              isThreeLine: true,
+              trailing: _done.contains(c.id)
+                  ? const Icon(Icons.check_rounded, size: 32)
+                  : FilledButton.tonal(
+                      onPressed: () async {
+                        setState(() => _done.add(c.id));
+                        await widget.onReopen(c);
+                      },
+                      child: Text(l10n.reopenButton),
+                    ),
+            ),
         ],
       ),
     );

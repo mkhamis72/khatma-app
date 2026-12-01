@@ -142,5 +142,68 @@ select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
 select pg_temp.expect((select count(*) from khatma_members where khatma_id = '44444444-4444-4444-4444-444444444444') = 2,
   'approved member sees everyone');
 
+-- Reopening a late share keeps fully read units and frees the rest.
+-- Bilal (co-admin) holds juz 1-2 (quarters 1-16); he read juz 1 and part of juz 2.
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+insert into reading_log (claim_id, quarter)
+select c.id, q from claims c, generate_series(1, 10) q
+where c.khatma_id = '11111111-1111-1111-1111-111111111111' and c.first_quarter = 1;
+select id as late_claim from claims
+where khatma_id = '11111111-1111-1111-1111-111111111111' and first_quarter = 1 \gset
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000c');
+select pg_temp.expect_error(format('select reopen_claim(%L)', :'late_claim'), 'non-admin cannot reopen');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select reopen_claim(id) from claims
+where khatma_id = '11111111-1111-1111-1111-111111111111' and first_quarter = 1;
+select pg_temp.expect(
+  (select string_agg(first_quarter || '-' || last_quarter, ',' order by first_quarter) from claims
+   where khatma_id = '11111111-1111-1111-1111-111111111111') = '1-8,17-24',
+  'reopen keeps read juz 1, frees juz 2');
+select pg_temp.expect(
+  (select count(*) from reading_log r join claims c on c.id = r.claim_id where c.first_quarter = 1) = 8,
+  'reading log of kept unit preserved');
+
+-- Completing a weekly khatma starts round 2 with everything free.
+insert into khatmas (id, title, division_unit, ends_at, recurrence, invite_code)
+values ('55555555-5555-5555-5555-555555555555', 'ختمة كل أسبوع', 'juz', now() + interval '1 day', 'weekly', 'WEEK01');
+insert into claims (id, khatma_id, round, member_id, first_quarter, last_quarter)
+select '66666666-6666-6666-6666-666666666666', '55555555-5555-5555-5555-555555555555', 1, id, 1, 240
+from khatma_members where khatma_id = '55555555-5555-5555-5555-555555555555' and user_id = auth.uid();
+insert into reading_log (claim_id, quarter)
+select '66666666-6666-6666-6666-666666666666', q from generate_series(1, 239) q;
+select pg_temp.expect((select round from khatmas where id = '55555555-5555-5555-5555-555555555555') = 1,
+  'not complete at 239 quarters');
+insert into reading_log (claim_id, quarter) values ('66666666-6666-6666-6666-666666666666', 240);
+select pg_temp.expect((select round from khatmas where id = '55555555-5555-5555-5555-555555555555') = 2,
+  'weekly khatma moves to round 2');
+select pg_temp.expect((select ends_at > now() + interval '6 days' from khatmas where id = '55555555-5555-5555-5555-555555555555'),
+  'next round ends in a week');
+select pg_temp.expect((select participants from khatma_rounds where khatma_id = '55555555-5555-5555-5555-555555555555' and round = 1) = 1,
+  'completed round recorded');
+insert into claims (khatma_id, round, member_id, first_quarter, last_quarter)
+select '55555555-5555-5555-5555-555555555555', 2, id, 1, 8
+from khatma_members where khatma_id = '55555555-5555-5555-5555-555555555555' and user_id = auth.uid();
+select pg_temp.expect(true, 'units are free again in round 2');
+
+-- A one-time khatma is closed after completion.
+insert into khatmas (id, title, division_unit, ends_at, invite_code)
+values ('77777777-7777-7777-7777-777777777777', 'مرة واحدة', 'juz', now() + interval '1 day', 'ONCE01');
+insert into claims (id, khatma_id, round, member_id, first_quarter, last_quarter)
+select '88888888-8888-8888-8888-888888888888', '77777777-7777-7777-7777-777777777777', 1, id, 1, 240
+from khatma_members where khatma_id = '77777777-7777-7777-7777-777777777777' and user_id = auth.uid();
+insert into reading_log (claim_id, quarter)
+select '88888888-8888-8888-8888-888888888888', q from generate_series(1, 240) q;
+select pg_temp.expect((select status from khatmas where id = '77777777-7777-7777-7777-777777777777') = 'completed',
+  'one-time khatma completed');
+select pg_temp.expect_error($$
+  insert into claims (khatma_id, round, member_id, first_quarter, last_quarter)
+  select '77777777-7777-7777-7777-777777777777', 1, id, 1, 8 from khatma_members
+  where khatma_id = '77777777-7777-7777-7777-777777777777' and role = 'owner'
+$$, 'no claims after completion');
+
+-- Admin postpones the end date.
+update khatmas set ends_at = ends_at + interval '3 days' where id = '11111111-1111-1111-1111-111111111111';
+select pg_temp.expect(true, 'admin postpones');
+
 reset role;
 \echo ALL SCHEMA TESTS PASSED

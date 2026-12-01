@@ -20,7 +20,10 @@ Future<void> main() async {
     KhatmaApp(
       services: AppServices(
         settings: settings,
-        auth: SupabaseAuthService(client),
+        auth: SupabaseAuthService(
+          client,
+          googleWebClientId: BackendConfig.googleWebClientId,
+        ),
         khatmas: SupabaseKhatmaRepository(client),
       ),
     ),

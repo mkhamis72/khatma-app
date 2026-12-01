@@ -304,5 +304,128 @@
       }
     }
   },
-  "add": "إضافة"
+  "add": "إضافة",
+  "welcomeGoogle": "ادخل بحساب جوجل",
+  "welcomeOr": "أو ادخل باسمك بس",
+  "googleAlreadyUsed": "حساب جوجل ده متسجّل بيه قبل كده في ختمة، فمينفعش نربطه بالحساب ده.",
+  "settingsLinkGoogle": "احفظ حسابك بجوجل",
+  "settingsLinkGoogleHint": "عشان ختماتك متضيعش لو غيّرت الموبايل",
+  "settingsGoogleLinked": "حساب جوجل",
+  "settingsSignOut": "تسجيل الخروج",
+  "settingsSignOutConfirm": "متأكد إنك عايز تخرج؟ تقدر ترجع تدخل بنفس حساب جوجل.",
+  "googleLinked": "تمام! حسابك اتربط بجوجل",
+  "completedTitle": "تمّت الختمة بحمد الله",
+  "completedRound": "الختمة رقم {n}",
+  "@completedRound": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "completedParticipants": "شارك فيها {n}",
+  "@completedParticipants": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "khatmDuaTitle": "دعاء ختم القرآن",
+  "khatmDua": "اللهم ارحمني بالقرآن، واجعله لي إمامًا ونورًا وهدىً ورحمة. اللهم ذكّرني منه ما نسيت، وعلّمني منه ما جهلت، وارزقني تلاوته آناء الليل وأطراف النهار، واجعله لي حجةً يا رب العالمين.",
+  "completedShare": "شارك الخبر على واتساب",
+  "completedShareText": "الحمد لله، تمّت «{title}»{dedication} بمشاركة {n}. تقبّل الله منا ومنكم 🤲",
+  "@completedShareText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "dedication": {
+        "type": "String"
+      },
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "completedOpen": "دعاء الختم وكارت المشاركة",
+  "nextRoundStarted": "بدأت الجولة الجديدة، وآخر ميعاد ليها {date}",
+  "@nextRoundStarted": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deadlineNear": "فاضل أقل من يومين على آخر ميعاد",
+  "deadlinePassed": "آخر ميعاد عدّى والختمة لسه مخلصتش",
+  "deadlineStatus": "{late} نصيب لسه مخلصش، و{free} ربع لسه محدش حجزه",
+  "@deadlineStatus": {
+    "placeholders": {
+      "late": {
+        "type": "String"
+      },
+      "free": {
+        "type": "String"
+      }
+    }
+  },
+  "deadlinePostpone": "أجّل الميعاد",
+  "deadlineReopen": "افتح الأنصبة المتأخرة",
+  "reopenTitle": "الأنصبة المتأخرة",
+  "reopenHint": "لما تفتح نصيب، اللي اتقرأ منه يفضل مع صاحبه، والباقي يبقى متاح لأي حد يحجزه.",
+  "reopenButton": "افتحه",
+  "reopenProgress": "اتقرأ {read} من {total} ربع",
+  "@reopenProgress": {
+    "placeholders": {
+      "read": {
+        "type": "String"
+      },
+      "total": {
+        "type": "String"
+      }
+    }
+  },
+  "postponed": "الميعاد الجديد: {date}",
+  "@postponed": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "personalTitle": "ختمتي الشخصية",
+  "personalStartTitle": "ابدأ ختمة لنفسك",
+  "personalStartHint": "اختار هتختم في قد إيه، والتطبيق هيقسّم لك الورد كل يوم.",
+  "personalDays": "{n} يوم",
+  "@personalDays": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "personalStart": "ابدأ",
+  "personalDefaultTitle": "ختمتي",
+  "personalToday": "ورد النهارده",
+  "personalDayN": "اليوم {n}",
+  "@personalDayN": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "personalReadToday": "قرأت الورد ده",
+  "personalAllDone": "خلّصت الختمة! ربنا يتقبّل 🤲",
+  "personalBehind": "عليك {n} يوم متأخر، مفيش مشكلة، كمّل من مكانك",
+  "@personalBehind": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "personalOnTrack": "ماشي في الميعاد، ربنا يبارك",
+  "personalPlan": "الخطة كلها"
 }

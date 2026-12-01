@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_services.dart';
 import '../../l10n/app_localizations.dart';
 import '../khatma/my_khatmas_screen.dart';
+import '../khatma/personal_khatma_screen.dart';
 import '../quran_index/quran_index_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -15,10 +16,6 @@ class HomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final auth = services.auth;
-
-    void comingSoon() => ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(l10n.comingSoon)));
 
     void open(Widget screen) =>
         Navigator.of(context)
@@ -48,7 +45,7 @@ class HomeScreen extends StatelessWidget {
               icon: Icons.menu_book_rounded,
               title: l10n.homeMyKhatma,
               subtitle: l10n.homeMyKhatmaHint,
-              onTap: comingSoon,
+              onTap: () => open(PersonalKhatmaScreen(services: services)),
             ),
             _HomeCard(
               icon: Icons.format_list_numbered_rtl_rounded,

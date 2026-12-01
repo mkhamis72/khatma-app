@@ -47,4 +47,10 @@ class AppSettings extends ChangeNotifier {
     _prefs.setString(_fontKey, value.name);
     notifyListeners();
   }
+
+  /// Last completed round of a khatma whose celebration this device showed.
+  int seenRound(String khatmaId) => _prefs.getInt('seenRound:$khatmaId') ?? 0;
+
+  Future<void> markRoundSeen(String khatmaId, int round) =>
+      _prefs.setInt('seenRound:$khatmaId', round);
 }

@@ -15,3 +15,63 @@ List<PageRange> dailyPagePlan(int days, {int firstPage = 1}) {
     return (first: start, last: end);
   });
 }
+
+/// Splits the 240 quarters over [days] days for a personal khatma, so each
+/// day's portion can be logged like a group share. Day i (0-based) gets
+/// quarters [first, last]; earlier days never get more than later ones.
+List<({int first, int last})> dailyQuarterPlan(int days) {
+  RangeError.checkValueInInterval(days, 1, Quran.quarterCount, 'days');
+  return List.generate(days, (i) {
+    final start = 1 + (i * Quran.quarterCount) ~/ days;
+    final end = ((i + 1) * Quran.quarterCount) ~/ days;
+    return (first: start, last: end);
+  });
+}
+
+/// Where a personal reader stands against their plan.
+class PlanStatus {
+  PlanStatus({
+    required this.plan,
+    required this.startDate,
+    required this.today,
+    required Set<int> readQuarters,
+  }) : _read = readQuarters;
+
+  final List<({int first, int last})> plan;
+  final DateTime startDate;
+  final DateTime today;
+  final Set<int> _read;
+
+  static DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// 0-based plan day for today, clamped to the plan.
+  int get todayIndex {
+    final i = _day(today).difference(_day(startDate)).inDays;
+    return i.clamp(0, plan.length - 1);
+  }
+
+  bool isDayDone(int i) {
+    final d = plan[i];
+    for (var q = d.first; q <= d.last; q++) {
+      if (!_read.contains(q)) return false;
+    }
+    return true;
+  }
+
+  /// The earliest day not fully read, or null when the khatma is done.
+  int? get nextDay {
+    for (var i = 0; i < plan.length; i++) {
+      if (!isDayDone(i)) return i;
+    }
+    return null;
+  }
+
+  /// Days behind schedule (0 when on time or ahead).
+  int get daysBehind {
+    var behind = 0;
+    for (var i = 0; i < todayIndex; i++) {
+      if (!isDayDone(i)) behind++;
+    }
+    return behind;
+  }
+}
