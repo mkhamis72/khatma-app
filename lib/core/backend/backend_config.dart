@@ -26,7 +26,6 @@ abstract final class BackendConfig {
   /// secret lives only in Supabase). Google sign-in is hidden if empty.
   static const googleWebClientId = String.fromEnvironment(
     'GOOGLE_WEB_CLIENT_ID',
-    defaultValue:
-        '588360043380-uv9i8vtri9hnuksqt8fgr1jpfh0uf13a.apps.googleusercontent.com',
+    defaultValue: '588360043380-uv9i8vtri9hnuksqt8fgr1jpfh0uf13a.apps.googleusercontent.com',
   );
 }

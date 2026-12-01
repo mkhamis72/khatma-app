@@ -20,10 +20,11 @@ String unitName(AppLocalizations l10n, DivisionUnit unit) => switch (unit) {
 int unitIndexOf(DivisionUnit unit, int firstQuarter) =>
     (firstQuarter - 1) ~/ unit.quarters + 1;
 
-/// "الجزء ٣", "الحزب ٥ - النص الأول", ...
+/// "الجزء ٣", "الجزء ٣ - الحزب ٥ - النص ١", ...: anything smaller than a
+/// juz starts with its juz so readers can find it in a printed Mushaf.
 String unitLabel(AppLocalizations l10n, DivisionUnit unit, int index) {
   final q = Quran.quarter((index - 1) * unit.quarters + 1);
-  return switch (unit) {
+  final label = switch (unit) {
     DivisionUnit.juz => l10n.unitLabelJuz(n(index)),
     DivisionUnit.hizb => l10n.unitLabelHizb(n(index)),
     DivisionUnit.halfHizb => l10n.unitLabelHalfHizb(
@@ -35,6 +36,7 @@ String unitLabel(AppLocalizations l10n, DivisionUnit unit, int index) {
       n(q.positionInHizb),
     ),
   };
+  return unit == DivisionUnit.juz ? label : l10n.unitInJuz(n(q.juz), label);
 }
 
 String quarterLabel(AppLocalizations l10n, int quarter) =>

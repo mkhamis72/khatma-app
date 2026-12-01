@@ -233,6 +233,14 @@
       }
     }
   },
+  "unitInJuz": "الجزء {juz} - {label}",
+  "@unitInJuz": {
+    "description": "Prefixes a hizb, half or quarter label with its juz.",
+    "placeholders": {
+      "juz": {"type": "String"},
+      "label": {"type": "String"}
+    }
+  },
   "unitStartsAt": "من {surah} آية {ayah} - صفحة {page}",
   "@unitStartsAt": {
     "placeholders": {

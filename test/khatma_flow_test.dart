@@ -109,7 +109,7 @@ void main() {
     await tester.tap(find.text('ختمة الشفاء'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('الحزب ٣'));
+    await tester.tap(find.text('الجزء ٢ - الحزب ٣'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('ليّا أنا'));
     await tester.pumpAndSettle();
@@ -352,7 +352,7 @@ void main() {
       // (−) cancels it after confirming.
       await tester.tap(find.byIcon(Icons.remove_rounded));
       await tester.pumpAndSettle();
-      expect(find.text('تلغي حجز الحزب ١؟'), findsOneWidget);
+      expect(find.text('تلغي حجز الجزء ١ - الحزب ١؟'), findsOneWidget);
       await tester.tap(find.text('أيوه'));
       await tester.pumpAndSettle();
       expect(repo.claims[id]!.where((c) => c.range.first == 1), isEmpty);
