@@ -67,9 +67,11 @@ class FirebasePushService implements PushService {
           projectId: FirebaseConfig.projectId,
         ),
       );
-      await _createChannel();
       final service = FirebasePushService._(client);
+      await service._initLocal();
       FirebaseMessaging.onMessageOpenedApp.listen(service._opened);
+      // Android shows nothing by itself while the app is open, so show it.
+      FirebaseMessaging.onMessage.listen((m) => service._show(m).ignore());
       final initial = await FirebaseMessaging.instance.getInitialMessage();
       if (initial != null) service._opened(initial);
       return service;
@@ -80,9 +82,24 @@ class FirebasePushService implements PushService {
     }
   }
 
-  static Future<void> _createChannel() async {
+  final _local = FlutterLocalNotificationsPlugin();
+  int _nextId = 1000;
+
+  /// Creates the channel, and opens the khatma when a notification shown by
+  /// [_show] is tapped.
+  Future<void> _initLocal() async {
+    await _local.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+      ),
+      onDidReceiveNotificationResponse: (r) {
+        if (r.payload case final String id when id.isNotEmpty) {
+          openedKhatma.value = id;
+        }
+      },
+    );
     final l10n = lookupAppLocalizations(const Locale('ar'));
-    await FlutterLocalNotificationsPlugin()
+    await _local
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >()
@@ -93,6 +110,26 @@ class FirebasePushService implements PushService {
             importance: Importance.high,
           ),
         );
+  }
+
+  Future<void> _show(RemoteMessage m) async {
+    final n = m.notification;
+    if (n == null) return;
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    await _local.show(
+      id: _nextId++,
+      title: n.title,
+      body: n.body,
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          channelId,
+          l10n.pushChannel,
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
+      ),
+      payload: m.data['khatma_id'] as String?,
+    );
   }
 
   void _opened(RemoteMessage m) {
