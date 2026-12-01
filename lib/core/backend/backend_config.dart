@@ -28,4 +28,11 @@ abstract final class BackendConfig {
     'GOOGLE_WEB_CLIENT_ID',
     defaultValue: '588360043380-uv9i8vtri9hnuksqt8fgr1jpfh0uf13a.apps.googleusercontent.com',
   );
+
+  /// Sign-in with an email code. Needs the email template and SMTP set up
+  /// in Supabase (docs/email-login-setup.md).
+  static const emailLogin = bool.fromEnvironment(
+    'EMAIL_LOGIN',
+    defaultValue: true,
+  );
 }

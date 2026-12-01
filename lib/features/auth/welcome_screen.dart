@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../data/auth_service.dart';
 import '../../l10n/app_localizations.dart';
+import 'email_sign_in_screen.dart';
 
 /// First screen for a new user: one field (their name) and one button.
 class WelcomeScreen extends StatefulWidget {
@@ -97,6 +98,25 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 ),
               ),
               const SizedBox(height: 24),
+            ],
+            if (widget.auth.emailAvailable) ...[
+              OutlinedButton.icon(
+                onPressed: _busy
+                    ? null
+                    : () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => EmailSignInScreen(auth: widget.auth),
+                        ),
+                      ),
+                icon: const Icon(Icons.email_rounded, size: 30),
+                label: Text(
+                  l10n.welcomeEmail,
+                  style: const TextStyle(fontSize: 22),
+                ),
+              ),
+              const SizedBox(height: 24),
+            ],
+            if (widget.auth.googleAvailable || widget.auth.emailAvailable) ...[
               Row(
                 children: [
                   const Expanded(child: Divider()),

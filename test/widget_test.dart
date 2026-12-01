@@ -105,6 +105,47 @@ void main() {
     expect(find.text('السلام عليكم يا أم أحمد'), findsOneWidget);
   });
 
+  testWidgets('sign in with an email code', (tester) async {
+    auth = FakeAuthService(emailAvailable: true);
+    await tester.pumpWidget(
+      KhatmaApp(
+        services: AppServices(
+          settings: settings,
+          auth: auth,
+          khatmas: FakeKhatmaRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('ادخل بالإيميل'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'not an email');
+    await tester.tap(find.text('ابعتلي الكود'));
+    await tester.pumpAndSettle();
+    expect(find.text('الإيميل ده مش مظبوط'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), ' masry@example.com ');
+    await tester.tap(find.text('ابعتلي الكود'));
+    await tester.pump();
+    expect(auth.sentCodes, ['masry@example.com']);
+    expect(find.textContaining('masry@example.com'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '000000');
+    await tester.tap(find.text('ادخل'));
+    await tester.pump();
+    expect(find.textContaining('الكود مش مظبوط'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextField), '123456');
+    await tester.tap(find.text('ادخل'));
+    await tester.pump();
+    expect(find.text('اسمك إيه؟'), findsOneWidget); // new account: ask a name
+    await tester.enterText(find.byType(TextField), 'مصري العربي');
+    await tester.tap(find.text('يلا نبدأ'));
+    await tester.pumpAndSettle(const Duration(seconds: 61));
+    expect(find.text('السلام عليكم يا مصري العربي'), findsOneWidget);
+  });
+
   testWidgets('sign-in failure shows a clear message', (tester) async {
     auth = FakeAuthService()..failNext = true;
     await tester.pumpWidget(

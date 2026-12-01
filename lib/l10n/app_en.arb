@@ -200,5 +200,18 @@
   "summaryDone": "Finished ✓",
   "summaryLeft": "{left} quarters left",
   "summaryClaimed": "{claimed} quarters taken, {free} free",
-  "summaryFree": "Not taken"
+  "summaryFree": "Not taken",
+  "welcomeEmail": "Sign in with email",
+  "emailLabel": "Your email",
+  "emailSendCode": "Send me a code",
+  "emailInvalid": "That email doesn't look right",
+  "emailCodeLabel": "Enter the code",
+  "emailCodeSent": "We sent a 6-digit code to {email}. Check Spam if you can't find it",
+  "emailVerify": "Sign in",
+  "emailCodeWrong": "The code is wrong or expired. Try again",
+  "emailResend": "Send the code again",
+  "emailResendIn": "You can ask for a new code in {seconds} seconds",
+  "emailChange": "Change email",
+  "@emailCodeSent": {"placeholders": {"email": {"type": "String"}}},
+  "@emailResendIn": {"placeholders": {"seconds": {"type": "String"}}}
 }

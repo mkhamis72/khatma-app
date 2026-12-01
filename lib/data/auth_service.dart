@@ -32,6 +32,15 @@ abstract class AuthService extends ChangeNotifier {
 
   bool get googleAvailable;
 
+  /// Sign-in with an email address and a 6-digit code sent to it.
+  bool get emailAvailable;
+
+  /// Emails a sign-in code to [email].
+  Future<void> sendEmailCode(String email);
+
+  /// Signs in with the code. False when the code is wrong or expired.
+  Future<bool> verifyEmailCode(String email, String code);
+
   /// Signs in with just a name. The account can be linked to Google later,
   /// keeping its khatmas and shares.
   Future<void> signInAsGuest(String name);
@@ -45,7 +54,11 @@ abstract class AuthService extends ChangeNotifier {
 }
 
 class SupabaseAuthService extends AuthService {
-  SupabaseAuthService(this._client, {required this.googleWebClientId}) {
+  SupabaseAuthService(
+    this._client, {
+    required this.googleWebClientId,
+    this.emailAvailable = false,
+  }) {
     _sub = _client.auth.onAuthStateChange.listen((_) => _refresh());
     _refresh();
   }
@@ -71,6 +84,27 @@ class SupabaseAuthService extends AuthService {
 
   @override
   bool get googleAvailable => googleWebClientId.isNotEmpty;
+
+  @override
+  final bool emailAvailable;
+
+  @override
+  Future<void> sendEmailCode(String email) =>
+      _client.auth.signInWithOtp(email: email.trim());
+
+  @override
+  Future<bool> verifyEmailCode(String email, String code) async {
+    try {
+      await _client.auth.verifyOTP(
+        email: email.trim(),
+        token: code.trim(),
+        type: OtpType.email,
+      );
+      return true;
+    } on AuthException {
+      return false;
+    }
+  }
 
   @override
   String? get displayName =>

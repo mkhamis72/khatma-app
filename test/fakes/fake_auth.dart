@@ -1,8 +1,11 @@
 import 'package:khatma/data/auth_service.dart';
 
 class FakeAuthService extends AuthService {
-  FakeAuthService({String? signedInAs, this.googleAvailable = false})
-    : _name = signedInAs;
+  FakeAuthService({
+    String? signedInAs,
+    this.googleAvailable = false,
+    this.emailAvailable = false,
+  }) : _name = signedInAs;
 
   String? _name;
   String? _email;
@@ -11,6 +14,28 @@ class FakeAuthService extends AuthService {
 
   @override
   final bool googleAvailable;
+
+  @override
+  final bool emailAvailable;
+
+  /// Addresses codes were sent to.
+  final sentCodes = <String>[];
+  String validCode = '123456';
+
+  @override
+  Future<void> sendEmailCode(String email) async {
+    if (failNext) throw Exception('offline');
+    sentCodes.add(email);
+  }
+
+  @override
+  Future<bool> verifyEmailCode(String email, String code) async {
+    if (code.trim() != validCode) return false;
+    _email = email;
+    _name ??= 'ضيف';
+    notifyListeners();
+    return true;
+  }
 
   @override
   bool get isSignedIn => _name != null;
