@@ -504,5 +504,18 @@
   "summaryClaimed": "محجوز {claimed} ربع، ومش محجوز {free}",
   "summaryFree": "مش محجوز",
   "@summaryLeft": {"placeholders": {"left": {"type": "String"}}},
-  "@summaryClaimed": {"placeholders": {"claimed": {"type": "String"}, "free": {"type": "String"}}}
+  "@summaryClaimed": {"placeholders": {"claimed": {"type": "String"}, "free": {"type": "String"}}},
+  "welcomeEmail": "ادخل بالإيميل",
+  "emailLabel": "إيميلك",
+  "emailSendCode": "ابعتلي الكود",
+  "emailInvalid": "الإيميل ده مش مظبوط",
+  "emailCodeLabel": "اكتب الكود",
+  "emailCodeSent": "بعتنا كود من ٦ أرقام على {email}. لو ما لقيتهوش بص في الـ Spam",
+  "emailVerify": "ادخل",
+  "emailCodeWrong": "الكود مش مظبوط أو خلص وقته. جرّب تاني",
+  "emailResend": "ابعت الكود تاني",
+  "emailResendIn": "تقدر تطلب كود تاني بعد {seconds} ثانية",
+  "emailChange": "غيّر الإيميل",
+  "@emailCodeSent": {"placeholders": {"email": {"type": "String"}}},
+  "@emailResendIn": {"placeholders": {"seconds": {"type": "String"}}}
 }

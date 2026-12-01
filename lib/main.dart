@@ -33,6 +33,7 @@ Future<void> main() async {
           client,
           // Google on the web needs its own setup; the name path works there.
           googleWebClientId: kIsWeb ? '' : BackendConfig.googleWebClientId,
+          emailAvailable: BackendConfig.emailLogin,
         ),
         khatmas: SupabaseKhatmaRepository(client),
         reminders: reminders,
