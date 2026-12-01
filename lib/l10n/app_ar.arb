@@ -304,5 +304,14 @@
       }
     }
   },
-  "add": "إضافة"
+  "add": "إضافة",
+  "welcomeGoogle": "ادخل بحساب جوجل",
+  "welcomeOr": "أو ادخل باسمك بس",
+  "googleAlreadyUsed": "حساب جوجل ده متسجّل بيه قبل كده في ختمة، فمينفعش نربطه بالحساب ده.",
+  "settingsLinkGoogle": "احفظ حسابك بجوجل",
+  "settingsLinkGoogleHint": "عشان ختماتك متضيعش لو غيّرت الموبايل",
+  "settingsGoogleLinked": "حساب جوجل",
+  "settingsSignOut": "تسجيل الخروج",
+  "settingsSignOutConfirm": "متأكد إنك عايز تخرج؟ تقدر ترجع تدخل بنفس حساب جوجل.",
+  "googleLinked": "تمام! حسابك اتربط بجوجل"
 }

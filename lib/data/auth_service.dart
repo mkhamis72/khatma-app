@@ -1,32 +1,62 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
+enum GoogleResult {
+  /// Signed in, or the guest account is now linked to Google.
+  ok,
+
+  /// The user closed the Google window.
+  canceled,
+
+  /// This Google account already has its own Khatma account, so it cannot
+  /// be linked to the current guest account.
+  alreadyUsed,
+}
 
 /// Who is using the app. Screens depend on this interface so tests can use
 /// a fake instead of a live backend.
 abstract class AuthService extends ChangeNotifier {
   bool get isSignedIn;
 
+  /// Signed in with just a name (no Google or phone yet).
+  bool get isGuest;
+
   /// Name shown to other members of a khatma.
   String? get displayName;
+
+  /// Google email, when linked.
+  String? get email;
+
+  bool get googleAvailable;
 
   /// Signs in with just a name. The account can be linked to Google later,
   /// keeping its khatmas and shares.
   Future<void> signInAsGuest(String name);
 
+  /// Signs in with Google, or links Google to the current guest account.
+  Future<GoogleResult> continueWithGoogle();
+
   Future<void> updateDisplayName(String name);
+
+  Future<void> signOut();
 }
 
 class SupabaseAuthService extends AuthService {
-  SupabaseAuthService(this._client) {
+  SupabaseAuthService(this._client, {required this.googleWebClientId}) {
     _sub = _client.auth.onAuthStateChange.listen((_) => _refresh());
     _refresh();
   }
 
   final SupabaseClient _client;
+
+  /// OAuth Web client id; Google sign-in is hidden while it is empty.
+  final String googleWebClientId;
   late final StreamSubscription<AuthState> _sub;
   String? _displayName;
+  Future<void>? _googleInit;
 
   User? get _user => _client.auth.currentUser;
 
@@ -34,8 +64,19 @@ class SupabaseAuthService extends AuthService {
   bool get isSignedIn => _user != null;
 
   @override
+  bool get isGuest => _user?.isAnonymous ?? false;
+
+  @override
+  String? get email => (_user?.email?.isEmpty ?? true) ? null : _user!.email;
+
+  @override
+  bool get googleAvailable => googleWebClientId.isNotEmpty;
+
+  @override
   String? get displayName =>
-      _displayName ?? _user?.userMetadata?['display_name'] as String?;
+      _displayName ??
+      _user?.userMetadata?['display_name'] as String? ??
+      _user?.userMetadata?['full_name'] as String?;
 
   Future<void> _refresh() async {
     final user = _user;
@@ -64,6 +105,46 @@ class SupabaseAuthService extends AuthService {
   }
 
   @override
+  Future<GoogleResult> continueWithGoogle() async {
+    final google = GoogleSignIn.instance;
+    _googleInit ??= google.initialize(serverClientId: googleWebClientId);
+    await _googleInit;
+
+    final String idToken;
+    try {
+      final account = await google.authenticate();
+      idToken = account.authentication.idToken!;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) {
+        return GoogleResult.canceled;
+      }
+      rethrow;
+    }
+
+    if (isGuest) {
+      try {
+        await _client.auth.linkIdentityWithIdToken(
+          provider: OAuthProvider.google,
+          idToken: idToken,
+        );
+      } on AuthException catch (e) {
+        if (e.code == 'identity_already_exists') {
+          return GoogleResult.alreadyUsed;
+        }
+        rethrow;
+      }
+    } else {
+      await _client.auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+      );
+    }
+    await _client.auth.refreshSession();
+    await _refresh();
+    return GoogleResult.ok;
+  }
+
+  @override
   Future<void> updateDisplayName(String name) async {
     final user = _user;
     if (user == null) return;
@@ -77,6 +158,12 @@ class SupabaseAuthService extends AuthService {
     );
     _displayName = trimmed;
     notifyListeners();
+  }
+
+  @override
+  Future<void> signOut() async {
+    if (_googleInit != null) await GoogleSignIn.instance.signOut();
+    await _client.auth.signOut();
   }
 
   @override

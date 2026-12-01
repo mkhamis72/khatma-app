@@ -44,6 +44,21 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
     }
   }
 
+  Future<void> _google() async {
+    final l10n = AppLocalizations.of(context);
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await widget.auth.continueWithGoogle();
+    } catch (_) {
+      if (mounted) setState(() => _error = l10n.errorNoConnection);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -72,6 +87,31 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               style: theme.textTheme.bodyLarge,
             ),
             const SizedBox(height: 40),
+            if (widget.auth.googleAvailable) ...[
+              FilledButton.icon(
+                onPressed: _busy ? null : _google,
+                icon: const Icon(Icons.account_circle_rounded, size: 30),
+                label: Text(
+                  l10n.welcomeGoogle,
+                  style: const TextStyle(fontSize: 22),
+                ),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  const Expanded(child: Divider()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    child: Text(
+                      l10n.welcomeOr,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  const Expanded(child: Divider()),
+                ],
+              ),
+              const SizedBox(height: 16),
+            ],
             Text(l10n.welcomeNameLabel, style: theme.textTheme.titleLarge),
             const SizedBox(height: 8),
             TextField(
@@ -88,24 +128,32 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               onSubmitted: (_) => _continue(),
             ),
             const SizedBox(height: 16),
-            FilledButton(
-              onPressed: _busy ? null : _continue,
-              child: _busy
-                  ? const SizedBox.square(
-                      dimension: 28,
-                      child: CircularProgressIndicator(strokeWidth: 3),
-                    )
-                  : Text(
-                      l10n.welcomeContinue,
-                      style: const TextStyle(fontSize: 22),
-                    ),
+            Builder(
+              builder: (context) {
+                final onPressed = _busy ? null : _continue;
+                final child = _busy
+                    ? const SizedBox.square(
+                        dimension: 28,
+                        child: CircularProgressIndicator(strokeWidth: 3),
+                      )
+                    : Text(
+                        l10n.welcomeContinue,
+                        style: const TextStyle(fontSize: 22),
+                      );
+                // With Google on top, the name path is the secondary button.
+                return widget.auth.googleAvailable
+                    ? OutlinedButton(onPressed: onPressed, child: child)
+                    : FilledButton(onPressed: onPressed, child: child);
+              },
             ),
-            const SizedBox(height: 12),
-            Text(
-              l10n.welcomeGoogleLater,
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodyMedium,
-            ),
+            if (widget.auth.googleAvailable) ...[
+              const SizedBox(height: 12),
+              Text(
+                l10n.welcomeGoogleLater,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodyMedium,
+              ),
+            ],
           ],
         ),
       ),

@@ -13,4 +13,11 @@ abstract final class BackendConfig {
     'SUPABASE_ANON_KEY',
     defaultValue: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1teGV4cmt4b2dpa2xtanFxcXFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMTg0MTQsImV4cCI6MjExMTY5NDQxNH0.j50oAXhax3itgfFH80SEOgINv0gUFoClKr_U0hJVoOU',
   );
+
+  /// OAuth "Web application" client id from Google Cloud. Google sign-in is
+  /// hidden while this is empty.
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+    defaultValue: '',
+  );
 }

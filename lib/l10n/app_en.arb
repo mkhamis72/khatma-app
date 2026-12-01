@@ -121,5 +121,14 @@
   "membersRemoveAdmin": "Remove admin",
   "membersRemove": "Remove from khatma",
   "membersRemoveConfirm": "Remove {name}? Their share will be released.",
-  "add": "Add"
+  "add": "Add",
+  "welcomeGoogle": "Continue with Google",
+  "welcomeOr": "or just use your name",
+  "googleAlreadyUsed": "This Google account already has its own Khatma account, so it cannot be linked to this one.",
+  "settingsLinkGoogle": "Save your account with Google",
+  "settingsLinkGoogleHint": "So your khatmas are safe if you change phones",
+  "settingsGoogleLinked": "Google account",
+  "settingsSignOut": "Sign out",
+  "settingsSignOutConfirm": "Sign out? You can sign back in with the same Google account.",
+  "googleLinked": "Done! Your account is linked to Google"
 }

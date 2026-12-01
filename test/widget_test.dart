@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:khatma/app.dart';
 import 'package:khatma/app_services.dart';
 import 'package:khatma/core/settings/app_settings.dart';
+import 'package:khatma/data/auth_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -137,5 +138,76 @@ void main() {
     await tester.pumpAndSettle();
     expect(auth.displayName, 'محمد خميس');
     expect(find.text('محمد خميس'), findsOneWidget);
+  });
+
+  testWidgets('Google sign-in from the welcome screen', (tester) async {
+    auth = FakeAuthService(googleAvailable: true);
+    await tester.pumpWidget(
+      KhatmaApp(
+        services: AppServices(
+          settings: settings,
+          auth: auth,
+          khatmas: FakeKhatmaRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ادخل بحساب جوجل'));
+    await tester.pumpAndSettle();
+    expect(auth.email, 'test@example.com');
+    expect(find.text('ختمة جماعية'), findsOneWidget);
+  });
+
+  testWidgets('guest links Google from settings, then can sign out', (
+    tester,
+  ) async {
+    auth = FakeAuthService(signedInAs: 'محمد', googleAvailable: true);
+    await tester.pumpWidget(
+      KhatmaApp(
+        services: AppServices(
+          settings: settings,
+          auth: auth,
+          khatmas: FakeKhatmaRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    expect(find.text('تسجيل الخروج'), findsNothing);
+
+    await tester.tap(find.text('احفظ حسابك بجوجل'));
+    await tester.pumpAndSettle();
+    expect(find.text('تمام! حسابك اتربط بجوجل'), findsOneWidget);
+    expect(auth.displayName, 'محمد');
+
+    await tester.tap(find.text('تسجيل الخروج'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('أيوه'));
+    await tester.pumpAndSettle();
+    expect(find.text('يلا نبدأ'), findsOneWidget);
+  });
+
+  testWidgets('linking a Google account that is already used explains why', (
+    tester,
+  ) async {
+    auth = FakeAuthService(signedInAs: 'محمد', googleAvailable: true)
+      ..googleResult = GoogleResult.alreadyUsed;
+    await tester.pumpWidget(
+      KhatmaApp(
+        services: AppServices(
+          settings: settings,
+          auth: auth,
+          khatmas: FakeKhatmaRepository(),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الإعدادات'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('احفظ حسابك بجوجل'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('متسجّل بيه قبل كده'), findsOneWidget);
+    expect(auth.isGuest, isTrue);
   });
 }
