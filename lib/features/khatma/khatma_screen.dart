@@ -203,7 +203,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
     final k = d.khatma;
     final dedication = dedicationLine(l10n, k.dedicationType, k.dedicationName);
     final link = Uri.parse(BackendConfig.webAppUrl)
-        .replace(queryParameters: {'code': k.inviteCode})
+        .replace(queryParameters: {'invite': k.inviteCode})
         .toString();
     shareOrCopy(
       context,

@@ -25,6 +25,17 @@
 8. الـ **Client ID** بتاع الـ Web بس (اللي آخره `.apps.googleusercontent.com`).
    الـ Client secret ما تبعتوش؛ ده مكانه Supabase بس.
 
+## د) جوجل في نسخة الويب (اللي بيفتحها لينك الدعوة)
+9. في Google Cloud: **Google Auth Platform** ثم **Clients** ثم افتح الـ client اللي اسمه `Supabase` (Web application):
+   - تحت **Authorized JavaScript origins** اضغط **Add URI** واكتب: `https://mkhamis72.github.io`
+   - تحت **Authorized redirect URIs** اضغط **Add URI** واكتب:
+     `https://mmxexrkxogiklmjqqqqk.supabase.co/auth/v1/callback`
+   - اضغط **Save**. (التغيير ممكن ياخد كام دقيقة.)
+10. في Supabase:
+    https://supabase.com/dashboard/project/mmxexrkxogiklmjqqqqk/auth/url-configuration
+    - **Site URL**: `https://mkhamis72.github.io/khatma-app/`
+    - تحت **Redirect URLs** اضغط **Add URL** واكتب: `https://mkhamis72.github.io/khatma-app/**` واضغط **Save**.
+
 ---
 
 ## English summary
@@ -33,5 +44,7 @@
 3. Clients → Web application client: copy Client ID + secret.
 4. Supabase → Authentication → Sign In / Providers → Google: enable, paste Web Client ID + secret. Enable **Allow manual linking**.
 5. Put the Web Client ID in `BackendConfig.googleWebClientId` (it is public). The Google button stays hidden while it is empty.
+
+6. Web version: in the `Supabase` Web client add JavaScript origin `https://mkhamis72.github.io` and redirect URI `https://mmxexrkxogiklmjqqqqk.supabase.co/auth/v1/callback`. In Supabase URL configuration set Site URL `https://mkhamis72.github.io/khatma-app/` and add Redirect URL `https://mkhamis72.github.io/khatma-app/**`. The web uses the redirect (OAuth) flow; invite links use `?invite=` so they don't clash with the `?code=` Supabase returns.
 
 If the signing key changes (e.g. real release key), add its SHA-1 as another Android client.
