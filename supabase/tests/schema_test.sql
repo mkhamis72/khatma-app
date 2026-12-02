@@ -357,4 +357,60 @@ where khatma_id = 'cdcdcdcd-cdcd-cdcd-cdcd-cdcdcdcdcdcd' and user_id = auth.uid(
 select pg_temp.expect((select count(*) from khatmas where id = 'cdcdcdcd-cdcd-cdcd-cdcd-cdcdcdcdcdcd') = 0,
   'withdrawn request is gone');
 
+-- Deleting an account.
+reset role;
+insert into auth.users (id, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-00000000000d', '{"display_name": "دينا"}'),
+  ('00000000-0000-0000-0000-00000000000e', '{"display_name": "عمر"}'),
+  ('00000000-0000-0000-0000-00000000000f', '{"display_name": "فاطمة"}');
+set role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000f');
+insert into khatmas (id, title, ends_at, invite_code)
+values ('d0000000-0000-0000-0000-00000000000f', 'ختمة فاطمة', now() + interval '7 days', 'DELE02');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000d');
+insert into khatmas (id, title, ends_at, invite_code) values
+  ('d0000000-0000-0000-0000-000000000001', 'ختمة دينا', now() + interval '7 days', 'DELE01'),
+  ('d0000000-0000-0000-0000-000000000002', 'ختمة لوحدها', now() + interval '7 days', 'DELE03');
+insert into khatmas (id, title, kind, ends_at, invite_code)
+values ('d0000000-0000-0000-0000-000000000003', 'ختمتي', 'individual', now() + interval '30 days', 'DELE04');
+select join_khatma('DELE02');
+select id as dina_member from khatma_members
+where khatma_id = 'd0000000-0000-0000-0000-00000000000f' and user_id = auth.uid() \gset
+insert into claims (khatma_id, round, member_id, first_quarter, last_quarter)
+values ('d0000000-0000-0000-0000-00000000000f', 1, :'dina_member', 1, 16);
+insert into reading_log (claim_id, quarter)
+select c.id, q from claims c, generate_series(1, 8) q
+where c.khatma_id = 'd0000000-0000-0000-0000-00000000000f';
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000e');
+select join_khatma('DELE01');
+
+reset role;
+set role anon;
+select pg_temp.act_as(null);
+select pg_temp.expect_error('select delete_my_account()', 'signed-out users cannot call it');
+reset role;
+set role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000d');
+select delete_my_account();
+reset role;
+select pg_temp.expect((select count(*) from auth.users where id = '00000000-0000-0000-0000-00000000000d') = 0,
+  'the login is deleted');
+select pg_temp.expect((select count(*) from profiles where id = '00000000-0000-0000-0000-00000000000d') = 0,
+  'the profile is deleted');
+select pg_temp.expect(
+  (select created_by = '00000000-0000-0000-0000-00000000000e' from khatmas where id = 'd0000000-0000-0000-0000-000000000001')
+  and (select role = 'owner' from khatma_members
+       where khatma_id = 'd0000000-0000-0000-0000-000000000001' and user_id = '00000000-0000-0000-0000-00000000000e'),
+  'an owned group khatma passes to another member');
+select pg_temp.expect(
+  (select count(*) from khatmas where id in ('d0000000-0000-0000-0000-000000000002', 'd0000000-0000-0000-0000-000000000003')) = 0,
+  'khatmas nobody else is in, and personal ones, are deleted');
+select pg_temp.expect(
+  (select string_agg(first_quarter || '-' || last_quarter, ',') from claims
+   where khatma_id = 'd0000000-0000-0000-0000-00000000000f') = '1-8',
+  'in other khatmas the read share stays and the rest is freed');
+select pg_temp.expect(
+  (select user_id is null and display_name = 'دينا' from khatma_members where id = :'dina_member'),
+  'what was read stays listed by name');
+
 \echo ALL SCHEMA TESTS PASSED

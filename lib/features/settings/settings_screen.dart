@@ -6,6 +6,7 @@ import '../../core/backend/backend_config.dart';
 import '../../core/push/push_service.dart';
 import '../../core/reminders/reminder_service.dart';
 import '../../core/settings/app_settings.dart';
+import '../../core/utils/confirm.dart';
 import '../../data/auth_service.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -72,6 +73,28 @@ class SettingsScreen extends StatelessWidget {
     } catch (_) {
       messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
     }
+  }
+
+  Future<void> _deleteAccount(BuildContext context) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    if (!await confirm(context, l10n.deleteAccountConfirm)) return;
+    if (!context.mounted) return;
+    if (!await confirm(context, l10n.deleteAccountConfirmAgain)) return;
+    try {
+      await push?.unregister();
+    } catch (_) {
+      // The account matters more than the phone's notifications.
+    }
+    try {
+      await auth.deleteAccount();
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
+      return;
+    }
+    navigator.popUntil((r) => r.isFirst);
+    messenger.showSnackBar(SnackBar(content: Text(l10n.deleteAccountDone)));
   }
 
   Future<void> _signOut(BuildContext context) async {
@@ -275,6 +298,23 @@ class SettingsScreen extends StatelessWidget {
               trailing: const Icon(Icons.open_in_new_rounded),
               onTap: () => openUrl(Uri.parse(BackendConfig.privacyUrl)),
             ),
+            if (auth.isSignedIn) ...[
+              const Divider(),
+              ListTile(
+                leading: Icon(
+                  Icons.delete_forever_rounded,
+                  size: 32,
+                  color: theme.colorScheme.error,
+                ),
+                title: Text(
+                  l10n.deleteAccount,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
+                ),
+                onTap: () => _deleteAccount(context),
+              ),
+            ],
           ],
         ),
       ),

@@ -72,6 +72,14 @@ class FakeAuthService extends AuthService {
     notifyListeners();
   }
 
+  bool deleted = false;
+
+  @override
+  Future<void> deleteAccount() async {
+    deleted = true;
+    await signOut();
+  }
+
   @override
   Future<void> signOut() async {
     _name = null;
