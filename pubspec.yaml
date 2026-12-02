@@ -26,6 +26,7 @@ dependencies:
   # installs. Test a sideloaded APK on a Samsung phone before upgrading.
   firebase_core: 3.15.2
   firebase_messaging: 15.2.10
+  url_launcher: ^6.3.3
 dev_dependencies:
   flutter_test:
     sdk: flutter

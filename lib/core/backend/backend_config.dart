@@ -18,6 +18,9 @@ abstract final class BackendConfig {
   /// Invite links open it with ?code=XXXXXX.
   static const webAppUrl = 'https://mkhamis72.github.io/khatma-app/';
 
+  /// Privacy policy page (served with the web version).
+  static const privacyUrl = '${webAppUrl}privacy.html';
+
   /// Android test builds.
   static const androidDownloadUrl =
       'https://github.com/mkhamis72/khatma-app/releases/latest';
