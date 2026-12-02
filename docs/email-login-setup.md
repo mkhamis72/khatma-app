@@ -26,7 +26,11 @@ https://supabase.com/dashboard/project/mmxexrkxogiklmjqqqqk/auth/smtp
 ## ٣. الإيميل يبعت كود بدل لينك
 https://supabase.com/dashboard/project/mmxexrkxogiklmjqqqqk/auth/templates
 
-افتح **Magic Link**:
+لازم تعدّل **القالبين** دول، كل واحد لوحده:
+- **Confirm signup**: ده اللي بيتبعت أول مرة حد يدخل بإيميل جديد.
+- **Magic Link**: ده اللي بيتبعت للي دخل قبل كده.
+
+في كل واحد منهم حط:
 - **Subject**: `كود الدخول لتطبيق ختمة`
 - **Body**:
 ```html
@@ -36,7 +40,14 @@ https://supabase.com/dashboard/project/mmxexrkxogiklmjqqqqk/auth/templates
 <p>لو ما طلبتش الكود ده، تجاهل الرسالة.</p>
 </div>
 ```
-اضغط **Save**، واعمل نفس الحاجة في **Confirm signup**.
+اضغط **Save** في كل قالب.
+
+لو جالك إيميل فيه لينك "Confirm email address" بدل الكود، يبقى قالب **Confirm signup** لسه ما اتعدلش.
+
+## ٣ب. عنوان الموقع
+https://supabase.com/dashboard/project/mmxexrkxogiklmjqqqqk/auth/url-configuration
+
+خلي **Site URL**: `https://mkhamis72.github.io/khatma-app/` واضغط **Save**. (لو سبته على `localhost:3000`، أي لينك في الإيميل هيفتح صفحة مش موجودة.)
 
 ## ٤. عدد الإيميلات في الساعة
 https://supabase.com/dashboard/project/mmxexrkxogiklmjqqqqk/auth/rate-limits
@@ -53,7 +64,8 @@ https://supabase.com/dashboard/project/mmxexrkxogiklmjqqqqk/auth/rate-limits
 Direct links (project `mmxexrkxogiklmjqqqqk`), in this order:
 1. Gmail app password: https://myaccount.google.com/apppasswords (needs 2-step verification).
 2. Custom SMTP: `/auth/smtp` — `smtp.gmail.com`, port 587, Gmail address and app password. The built-in sender only reaches project team members, 2 emails/hour.
-3. Templates: `/auth/templates` — in **Magic Link** and **Confirm signup**, show `{{ .Token }}` (6-digit code) instead of the link.
+3. Templates: `/auth/templates` — in BOTH **Confirm signup** (first sign-in with a new email) and **Magic Link** (returning users), show `{{ .Token }}` (6-digit code) instead of the link.
+3b. URL configuration: `/auth/url-configuration` — Site URL `https://mkhamis72.github.io/khatma-app/` (default `localhost:3000` breaks any emailed link).
 4. Rate limits: `/auth/rate-limits` — raise emails per hour (e.g. 30).
 
 Sources: https://supabase.com/docs/guides/auth/auth-smtp, https://supabase.com/docs/guides/auth/auth-email-passwordless, https://supabase.com/docs/guides/auth/rate-limits
