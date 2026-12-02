@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/backend/backend_config.dart';
 import '../../core/push/push_service.dart';
 import '../../core/reminders/reminder_service.dart';
 import '../../core/settings/app_settings.dart';
@@ -13,12 +16,19 @@ class SettingsScreen extends StatelessWidget {
     required this.auth,
     this.reminders = const NoReminders(),
     this.push,
+    this.openUrl = _launch,
   });
 
   final AppSettings settings;
   final AuthService auth;
   final ReminderService reminders;
   final PushService? push;
+
+  /// Opens a web page (replaced in tests).
+  final Future<void> Function(Uri url) openUrl;
+
+  static Future<void> _launch(Uri url) =>
+      launchUrl(url, mode: LaunchMode.externalApplication);
 
   Future<void> _setReminder(BuildContext context, bool on) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -245,6 +255,15 @@ class SettingsScreen extends StatelessWidget {
                 style: theme.textTheme.titleMedium,
               ),
               subtitle: Text(l10n.settingsMushafSourceText),
+            ),
+            ListTile(
+              leading: const Icon(Icons.privacy_tip_outlined, size: 32),
+              title: Text(
+                l10n.settingsPrivacy,
+                style: theme.textTheme.titleMedium,
+              ),
+              trailing: const Icon(Icons.open_in_new_rounded),
+              onTap: () => openUrl(Uri.parse(BackendConfig.privacyUrl)),
             ),
           ],
         ),
