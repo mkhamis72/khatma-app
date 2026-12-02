@@ -15,11 +15,14 @@ abstract final class BackendConfig {
   );
 
   /// The web version (for iPhones and anyone without the Android app).
-  /// Invite links open it with ?code=XXXXXX.
+  /// Invite links open it with ?invite=XXXXXX (older links: ?code=).
   static const webAppUrl = 'https://mkhamis72.github.io/khatma-app/';
 
   /// Privacy policy page (served with the web version).
   static const privacyUrl = '${webAppUrl}privacy.html';
+
+  /// User guide PDF (served with the web version).
+  static const guideUrl = '${webAppUrl}guide.pdf';
 
   /// Android test builds.
   static const androidDownloadUrl =

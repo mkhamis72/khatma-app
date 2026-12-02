@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -8,6 +7,7 @@ import 'core/backend/backend_config.dart';
 import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
+import 'core/web/web_links.dart';
 import 'data/auth_service.dart';
 import 'data/supabase_khatma_repository.dart';
 
@@ -22,6 +22,10 @@ Future<void> main() async {
   await Supabase.initialize(
     url: BackendConfig.supabaseUrl,
     publishableKey: BackendConfig.supabaseAnonKey,
+    // Invite links carry a short ?code= that is not a sign-in result.
+    authOptions: const FlutterAuthClientOptions(
+      detectSessionInUriPredicate: isAuthReturn,
+    ),
   );
   final client = Supabase.instance.client;
   final push = await FirebasePushService.create(client);
@@ -31,15 +35,14 @@ Future<void> main() async {
         settings: settings,
         auth: SupabaseAuthService(
           client,
-          // Google on the web needs its own setup; the name path works there.
-          googleWebClientId: kIsWeb ? '' : BackendConfig.googleWebClientId,
+          googleWebClientId: BackendConfig.googleWebClientId,
           emailAvailable: BackendConfig.emailLogin,
         ),
         khatmas: SupabaseKhatmaRepository(client),
         reminders: reminders,
         push: push,
-        // Web invite links look like https://…/khatma-app/?code=ABC234
-        inviteCode: Uri.base.queryParameters['code'],
+        // Web invite links look like https://…/khatma-app/?invite=ABC234
+        inviteCode: inviteCodeFrom(Uri.base),
       ),
     ),
   );

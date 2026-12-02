@@ -188,6 +188,8 @@
   "homeMushafHint": "Continue where you stopped",
   "settingsMushafSource": "Mushaf source",
   "settingsMushafSourceText": "Quran text and the Uthmanic Hafs font (v3.0) by the King Fahd Glorious Quran Printing Complex, Madinah, with the Madani page and line layout. Data compiled by quran.ws (CC BY 4.0).",
+  "settingsGuide": "User guide",
+  "settingsGuideHint": "A PDF that explains everything in the app (Arabic)",
   "settingsPrivacy": "Privacy policy",
   "khatmaMore": "More options",
   "leaveKhatma": "Leave khatma",

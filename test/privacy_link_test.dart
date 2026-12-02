@@ -9,7 +9,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'fakes/fake_auth.dart';
 
 void main() {
-  testWidgets('settings links to the privacy policy page', (tester) async {
+  testWidgets('settings links to the privacy policy and the user guide', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final settings = await AppSettings.load();
     final opened = <Uri>[];
@@ -38,6 +38,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('سياسة الخصوصية'));
     expect(opened, [Uri.parse(BackendConfig.privacyUrl)]);
+    await tester.tap(find.text('دليل الاستخدام'));
+    expect(opened.last, Uri.parse(BackendConfig.guideUrl));
+    expect(
+      BackendConfig.guideUrl,
+      'https://mkhamis72.github.io/khatma-app/guide.pdf',
+    );
     expect(
       BackendConfig.privacyUrl,
       'https://mkhamis72.github.io/khatma-app/privacy.html',

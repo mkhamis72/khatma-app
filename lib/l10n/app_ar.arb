@@ -488,6 +488,8 @@
   "homeMushafHint": "اقرأ من حيث وقفت",
   "settingsMushafSource": "مصدر المصحف",
   "settingsMushafSourceText": "نص المصحف وخط حفص العثماني (الإصدار ٣٫٠) من مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، بترتيب صفحات وسطور مصحف المدينة. البيانات مجمّعة عن طريق quran.ws (CC BY 4.0).",
+  "settingsGuide": "دليل الاستخدام",
+  "settingsGuideHint": "كتيّب PDF بيشرح كل حاجة في التطبيق",
   "settingsPrivacy": "سياسة الخصوصية",
   "khatmaMore": "خيارات أكتر",
   "leaveKhatma": "اخرج من الختمة",

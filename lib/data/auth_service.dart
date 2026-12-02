@@ -4,6 +4,8 @@ import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../core/web/web_links.dart';
+
 enum GoogleResult {
   /// Signed in, or the guest account is now linked to Google.
   ok,
@@ -140,6 +142,7 @@ class SupabaseAuthService extends AuthService {
 
   @override
   Future<GoogleResult> continueWithGoogle() async {
+    if (kIsWeb) return _continueWithGoogleOnWeb();
     final google = GoogleSignIn.instance;
     _googleInit ??= google.initialize(serverClientId: googleWebClientId);
     await _googleInit;
@@ -176,6 +179,22 @@ class SupabaseAuthService extends AuthService {
     await _client.auth.refreshSession();
     await _refresh();
     return GoogleResult.ok;
+  }
+
+  /// On the web, Google sign-in leaves the page and comes back to it; the
+  /// session is picked up from the URL when the app starts again.
+  Future<GoogleResult> _continueWithGoogleOnWeb() async {
+    final back = signInReturnUrl(Uri.base).toString();
+    if (isGuest) {
+      await _client.auth.linkIdentity(OAuthProvider.google, redirectTo: back);
+    } else {
+      await _client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: back,
+      );
+    }
+    // The page is navigating away; nothing to show here.
+    return GoogleResult.canceled;
   }
 
   @override
