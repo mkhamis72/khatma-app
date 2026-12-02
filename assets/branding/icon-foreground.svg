@@ -3,15 +3,27 @@
        both in gold. Drawn at full-icon scale; tool/render_icons.js shrinks
        it into Android's adaptive-icon safe zone. The text uses the app's
        Uthmanic Hafs font (assets/fonts), which the render script loads. -->
-  <g font-family="Hafs" text-anchor="middle" fill="#E8C268">
-    <text x="54" y="31" font-size="12">بِسۡمِ ٱللَّهِ</text>
-    <text x="54" y="86" font-size="12">ٱلۡفَاتِحَةُ</text>
+  <g font-family="Hafs" text-anchor="middle" fill="#E8C268" stroke="#E8C268" stroke-width="0.6" stroke-linejoin="round">
+    <text x="54" y="29" font-size="12.5">بِسۡمِ ٱللَّهِ</text>
+    <text x="54" y="89" font-size="12.5">ٱلۡفَاتِحَةُ</text>
   </g>
-<g fill="#FFFFFF">
-   <path d="M52 42.6 C45.6 37.56 33 36.84 26 39 L26 65.4 C34.40 63.24 45.6 65.4 52 70.44 Z"/>
-   <path d="M56 42.6 C62.4 37.56 75 36.84 82 39 L82 65.4 C73.6 63.24 62.4 65.4 56 70.44 Z"/></g>
-   <g stroke="#2E8A60" stroke-width="1.75" stroke-linecap="round" fill="none" opacity="0.5"><path d="M31.04 47.4 C37.2 46.20 44.2 46.8 49.8 48.8"/>
-        <path d="M76.96 47.4 C70.8 46.20 63.8 46.8 58.2 48.8"/><path d="M31.04 53.4 C37.2 52.20 44.2 52.8 49.8 54.8"/>
-        <path d="M76.96 53.4 C70.8 52.20 63.8 52.8 58.2 54.8"/><path d="M31.04 59.4 C37.2 58.20 44.2 58.8 49.8 60.8"/>
-        <path d="M76.96 59.4 C70.8 58.20 63.8 58.8 58.2 60.8"/></g>
+
+  <g fill="#FFFFFF">
+    <path d="M52.2 41.56 C43.8 35.18 28.5 34.26 20 37 L20 70.44 C30.2 67.7 43.8 70.44 52.2 76.82 Z"/>
+    <path d="M55.8 41.56 C64.2 35.18 79.5 34.26 88 37 L88 70.44 C77.8 67.7 64.2 70.44 55.8 76.82 Z"/>
+  </g>
+  <g stroke="#2E8A60" stroke-width="1.5" stroke-linecap="round" fill="none" opacity="0.55">
+    <path d="M25.44 44.6 C33.6 43.6 42.1 44.1 49.24 45.8"/>
+    <path d="M82.56 44.6 C74.4 43.6 65.9 44.1 58.76 45.8"/>
+    <path d="M25.44 49.31 C33.6 48.31 42.1 48.81 49.24 50.51"/>
+    <path d="M82.56 49.31 C74.4 48.31 65.9 48.81 58.76 50.51"/>
+    <path d="M25.44 54.02 C33.6 53.02 42.1 53.52 49.24 55.22"/>
+    <path d="M82.56 54.02 C74.4 53.02 65.9 53.52 58.76 55.22"/>
+    <path d="M25.44 58.74 C33.6 57.74 42.1 58.24 49.24 59.94"/>
+    <path d="M82.56 58.74 C74.4 57.74 65.9 58.24 58.76 59.94"/>
+    <path d="M25.44 63.45 C33.6 62.45 42.1 62.95 49.24 64.65"/>
+    <path d="M82.56 63.45 C74.4 62.45 65.9 62.95 58.76 64.65"/>
+    <path d="M25.44 68.16 C33.6 67.16 42.1 67.66 49.24 69.36"/>
+    <path d="M82.56 68.16 C74.4 67.16 65.9 67.66 58.76 69.36"/>
+  </g>
 </svg>
