@@ -3,9 +3,9 @@
        both in gold. Drawn at full-icon scale; tool/render_icons.js shrinks
        it into Android's adaptive-icon safe zone. The text uses the app's
        Uthmanic Hafs font (assets/fonts), which the render script loads. -->
-  <g font-family="Hafs" text-anchor="middle" fill="#E8C268" stroke="#E8C268" stroke-width="0.6" stroke-linejoin="round">
-    <text x="54" y="29" font-size="12.5">بِسۡمِ ٱللَّهِ</text>
-    <text x="54" y="89" font-size="12.5">ٱلۡفَاتِحَةُ</text>
+  <g font-family="Hafs" text-anchor="middle" fill="#E8C268">
+    <text x="54" y="27" font-size="15.5">بِسۡمِ ٱللَّهِ</text>
+    <text x="54" y="92" font-size="15.5">ٱلۡفَاتِحَةُ</text>
   </g>
 
   <g fill="#FFFFFF">
