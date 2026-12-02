@@ -91,10 +91,21 @@ jobs:
           flutter build apk --release --build-number ${{ github.run_number }}
           mv build/app/outputs/flutter-apk/app-release.apk khatma-${{ github.run_number }}.apk
 
+      # Google Play takes an app bundle (.aab). Only built on main once the
+      # upload key is set, since Play rejects bundles signed with a debug key.
+      - name: Build app bundle for Google Play
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('android/key.properties') != ''
+        run: |
+          flutter build appbundle --release --build-number ${{ github.run_number }}
+          mv build/app/outputs/bundle/release/app-release.aab khatma-${{ github.run_number }}.aab
+
       - uses: actions/upload-artifact@v4
         with:
           name: khatma-apk-${{ github.run_number }}
-          path: khatma-${{ github.run_number }}.apk
+          path: |
+            khatma-${{ github.run_number }}.apk
+            khatma-${{ github.run_number }}.aab
+          if-no-files-found: warn
 
       # Every merge to main replaces the "latest" pre-release, so the newest
       # APK is always one tap away from the phone.
@@ -104,7 +115,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --cleanup-tag --yes || true
-          gh release create latest khatma-${{ github.run_number }}.apk \
+          files=(khatma-${{ github.run_number }}.apk)
+          [ -f khatma-${{ github.run_number }}.aab ] && files+=(khatma-${{ github.run_number }}.aab)
+          gh release create latest "${files[@]}" \
             --prerelease --target "$GITHUB_SHA" \
             --title "أحدث نسخة تجريبية (${{ github.run_number }})" \
             --notes "نزّل ملف APK وافتحه على الموبايل لتثبيت التطبيق."
