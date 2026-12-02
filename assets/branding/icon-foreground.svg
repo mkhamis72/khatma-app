@@ -4,8 +4,8 @@
        it into Android's adaptive-icon safe zone. The text uses the app's
        Uthmanic Hafs font (assets/fonts), which the render script loads. -->
   <g font-family="Hafs" text-anchor="middle" fill="#E8C268">
-    <text x="54" y="31" font-size="12">بسم الله</text>
-    <text x="54" y="86" font-size="12">الفاتحة</text>
+    <text x="54" y="31" font-size="12">بِسۡمِ ٱللَّهِ</text>
+    <text x="54" y="86" font-size="12">ٱلۡفَاتِحَةُ</text>
   </g>
 <g fill="#FFFFFF">
    <path d="M52 42.6 C45.6 37.56 33 36.84 26 39 L26 65.4 C34.40 63.24 45.6 65.4 52 70.44 Z"/>
