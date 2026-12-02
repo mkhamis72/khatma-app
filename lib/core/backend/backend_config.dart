@@ -21,6 +21,9 @@ abstract final class BackendConfig {
   /// Privacy policy page (served with the web version).
   static const privacyUrl = '${webAppUrl}privacy.html';
 
+  /// User guide PDF (served with the web version).
+  static const guideUrl = '${webAppUrl}guide.pdf';
+
   /// Android test builds.
   static const androidDownloadUrl =
       'https://github.com/mkhamis72/khatma-app/releases/latest';

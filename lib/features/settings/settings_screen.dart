@@ -257,6 +257,16 @@ class SettingsScreen extends StatelessWidget {
               subtitle: Text(l10n.settingsMushafSourceText),
             ),
             ListTile(
+              leading: const Icon(Icons.menu_book_rounded, size: 32),
+              title: Text(
+                l10n.settingsGuide,
+                style: theme.textTheme.titleMedium,
+              ),
+              subtitle: Text(l10n.settingsGuideHint),
+              trailing: const Icon(Icons.download_rounded),
+              onTap: () => openUrl(Uri.parse(BackendConfig.guideUrl)),
+            ),
+            ListTile(
               leading: const Icon(Icons.privacy_tip_outlined, size: 32),
               title: Text(
                 l10n.settingsPrivacy,
