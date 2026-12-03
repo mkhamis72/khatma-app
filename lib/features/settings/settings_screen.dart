@@ -158,7 +158,12 @@ class SettingsScreen extends StatelessWidget {
       body: ListenableBuilder(
         listenable: Listenable.merge([settings, auth]),
         builder: (context, _) => ListView(
-          padding: const EdgeInsets.symmetric(vertical: 8),
+          // Clear of Android's navigation buttons, with room to spare so
+          // the last item is easy to see and tap.
+          padding: EdgeInsets.only(
+            top: 8,
+            bottom: 32 + MediaQuery.paddingOf(context).bottom,
+          ),
           children: [
             ListTile(
               leading: const Icon(Icons.person_rounded, size: 32),
