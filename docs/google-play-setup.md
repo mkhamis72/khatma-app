@@ -92,7 +92,7 @@ keytool -list -v -keystore $HOME\Documents\khatma-upload.jks -alias upload
   - **Personal info ← User IDs**
   - **App activity ← Other user-generated content** (الختمات والإهداء والدعاء)، و **App interactions** (القراءة)
   - **Device or other IDs** (رمز الإشعارات)
-- لينك طلب حذف الحساب: هيبقى جاهز في التحديث الجاي (شوف الملاحظة في الآخر).
+- **Delete account URL:** `https://mkhamis72.github.io/khatma-app/delete-account.html`
 
 ---
 
@@ -148,8 +148,8 @@ keytool -list -v -keystore $HOME\Documents\khatma-upload.jks -alias upload
 
 ---
 
-### ملاحظة: حذف الحساب (مطلوب من Google Play)
-أي تطبيق فيه تسجيل حسابات لازم يكون فيه **زرار «احذف حسابي» جوه التطبيق**، و **صفحة ويب** لطلب الحذف. ده هيتضاف في تحديث قبل الرفع.
+### حذف الحساب (مطلوب من Google Play)
+موجود في **الإعدادات ← احذف حسابي**، وصفحة الويب: `https://mkhamis72.github.io/khatma-app/delete-account.html`.
 
 ---
 
@@ -161,4 +161,4 @@ keytool -list -v -keystore $HOME\Documents\khatma-upload.jks -alias upload
 5. Store listing: texts above, `docs/store/icon-512.png`, `docs/store/feature-graphic.png`, 2–8 phone screenshots.
 6. Closed test with ≥12 testers for 14 consecutive days; enable Play App Signing; add Play's app-signing SHA-1 as another Android OAuth client.
 7. Apply for production.
-Required before upload: in-app account deletion + web deletion request page.
+Account deletion: Settings → Delete my account; web page `delete-account.html` (use it as the Data safety deletion URL).

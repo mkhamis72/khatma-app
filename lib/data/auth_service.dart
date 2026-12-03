@@ -53,6 +53,10 @@ abstract class AuthService extends ChangeNotifier {
   Future<void> updateDisplayName(String name);
 
   Future<void> signOut();
+
+  /// Deletes the account for good (khatmas it owns pass to another member)
+  /// and signs out.
+  Future<void> deleteAccount();
 }
 
 class SupabaseAuthService extends AuthService {
@@ -211,6 +215,12 @@ class SupabaseAuthService extends AuthService {
     );
     _displayName = trimmed;
     notifyListeners();
+  }
+
+  @override
+  Future<void> deleteAccount() async {
+    await _client.rpc('delete_my_account');
+    await signOut();
   }
 
   @override
