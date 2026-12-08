@@ -342,5 +342,6 @@
   "aboutSourcePrayer": "Prayer times and Qibla",
   "aboutSourcePrayerText": "Prayer times and the Qibla direction are calculated on your phone from your location with the adhan_dart library (MIT licence). Adhan recordings from PrayTimes.org.",
   "aboutSourceFonts": "Fonts",
-  "aboutSourceFontsText": "Uthmanic Hafs font by the King Fahd Complex, and Noto Naskh Arabic (SIL Open Font License)."
+  "aboutSourceFontsText": "Uthmanic Hafs font by the King Fahd Complex, and Noto Naskh Arabic (SIL Open Font License).",
+  "adhkarAllDone": "Done"
 }

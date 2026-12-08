@@ -663,5 +663,6 @@
   "aboutSourcePrayer": "مواقيت الصلاة والقبلة",
   "aboutSourcePrayerText": "المواقيت واتجاه القبلة بيتحسبوا على موبايلك من موقعك بمكتبة adhan_dart (رخصة MIT). تسجيلات الأذان من موقع PrayTimes.org.",
   "aboutSourceFonts": "الخطوط",
-  "aboutSourceFontsText": "خط حفص العثماني من مجمع الملك فهد، وخط Noto Naskh Arabic (رخصة SIL Open Font License)."
+  "aboutSourceFontsText": "خط حفص العثماني من مجمع الملك فهد، وخط Noto Naskh Arabic (رخصة SIL Open Font License).",
+  "adhkarAllDone": "تم"
 }
