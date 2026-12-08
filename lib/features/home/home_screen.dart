@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
 import '../../l10n/app_localizations.dart';
+import '../adhkar/adhkar_screen.dart';
 import '../khatma/join_khatma_screen.dart';
 import '../khatma/khatma_screen.dart';
 import '../khatma/my_khatmas_screen.dart';
@@ -112,6 +113,12 @@ class _HomeScreenState extends State<HomeScreen> {
               title: l10n.homeQuranIndex,
               subtitle: l10n.homeQuranIndexHint,
               onTap: () => open(QuranIndexScreen(settings: services.settings)),
+            ),
+            _HomeCard(
+              icon: Icons.wb_twilight_rounded,
+              title: l10n.homeAdhkar,
+              subtitle: l10n.homeAdhkarHint,
+              onTap: () => open(AdhkarScreen(services: services)),
             ),
             _HomeCard(
               icon: Icons.mosque_rounded,

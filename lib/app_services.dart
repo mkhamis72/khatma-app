@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 
+import 'core/adhkar/adhkar_alerts.dart';
 import 'core/location/compass.dart';
 import 'core/location/location_service.dart';
 import 'core/prayer/prayer_alerts.dart';
@@ -20,6 +21,7 @@ class AppServices {
     this.location = const NoLocation(),
     this.compass = const NoCompass(),
     this.prayerAlerts = const NoPrayerAlerts(),
+    this.adhkarAlerts = const NoAdhkarAlerts(),
     String? inviteCode,
   }) : push = push ?? NoPush(),
        pendingInviteCode = ValueNotifier(inviteCode);
@@ -32,6 +34,7 @@ class AppServices {
   final LocationService location;
   final Compass compass;
   final PrayerAlerts prayerAlerts;
+  final AdhkarAlerts adhkarAlerts;
 
   /// An invite code from the link the app was opened with (web), waiting
   /// to be shown once the user is signed in.

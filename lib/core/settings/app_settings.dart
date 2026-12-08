@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../adhkar/dhikr.dart';
 import '../location/place.dart';
 
 /// Text sizes offered to the user. Starts larger than the system default
@@ -131,6 +132,48 @@ class AppSettings extends ChangeNotifier {
   set prayerSound(String value) {
     if (value == prayerSound) return;
     _prefs.setString('prayerSound', value);
+    notifyListeners();
+  }
+
+  /// Morning and evening adhkar reminders, as minutes after midnight;
+  /// null when off.
+  int? get morningAdhkarAt => _prefs.getInt('morningAdhkarAt');
+  set morningAdhkarAt(int? value) => _setInt('morningAdhkarAt', value);
+  int? get eveningAdhkarAt => _prefs.getInt('eveningAdhkarAt');
+  set eveningAdhkarAt(int? value) => _setInt('eveningAdhkarAt', value);
+
+  /// Suggested times when the reminders are first turned on.
+  static const defaultMorningAdhkar = 7 * 60;
+  static const defaultEveningAdhkar = 17 * 60;
+
+  void _setInt(String key, int? value) {
+    if (value == null) {
+      _prefs.remove(key);
+    } else {
+      _prefs.setInt(key, value);
+    }
+    notifyListeners();
+  }
+
+  /// Adhkar the user added, in the order added.
+  List<CustomDhikr> get customAdhkar {
+    final raw = _prefs.getString('customAdhkar');
+    if (raw == null) return const [];
+    try {
+      return [
+        for (final j in jsonDecode(raw) as List)
+          CustomDhikr.fromJson(j as Map<String, Object?>),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  set customAdhkar(List<CustomDhikr> value) {
+    _prefs.setString(
+      'customAdhkar',
+      jsonEncode([for (final d in value) d.toJson()]),
+    );
     notifyListeners();
   }
 

@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'app.dart';
 import 'app_services.dart';
+import 'core/adhkar/adhkar_alerts.dart';
 import 'core/backend/backend_config.dart';
 import 'core/location/compass.dart';
 import 'core/location/location_service.dart';
@@ -27,6 +28,10 @@ Future<void> main() async {
       : const NoPrayerAlerts();
   // Sets the coming days' prayer alerts now and whenever settings change.
   PrayerAlertScheduler(settings, prayerAlerts).start();
+  final AdhkarAlerts adhkarAlerts = reminders.supported
+      ? LocalAdhkarAlerts()
+      : const NoAdhkarAlerts();
+  AdhkarAlertScheduler(settings, adhkarAlerts).start();
   await Supabase.initialize(
     url: BackendConfig.supabaseUrl,
     publishableKey: BackendConfig.supabaseAnonKey,
@@ -52,6 +57,7 @@ Future<void> main() async {
         location: DeviceLocationService(),
         compass: SensorCompass(),
         prayerAlerts: prayerAlerts,
+        adhkarAlerts: adhkarAlerts,
         // Web invite links look like https://…/khatma-app/?invite=ABC234
         inviteCode: inviteCodeFrom(Uri.base),
       ),
