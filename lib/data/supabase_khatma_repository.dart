@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../domain/khatma/division_unit.dart';
 import '../domain/khatma/khatma.dart';
+import '../domain/khatma/khatma_scope.dart';
 import '../domain/khatma/quarter_range.dart';
 import 'khatma_repository.dart';
 
@@ -45,6 +46,7 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
     isActive: r['status'] == 'active',
     isCompleted: r['status'] == 'completed',
     kind: r['kind'] == 'individual' ? KhatmaKind.individual : KhatmaKind.group,
+    scope: r['scope'] == 'baqarah' ? KhatmaScope.baqarah : KhatmaScope.quran,
     createdAt: DateTime.parse(r['created_at'] as String).toLocal(),
     dedicationType: switch (r['dedication_type']) {
       final String t => DedicationType.values.byName(t),
@@ -130,6 +132,7 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
   Future<String> createPersonal({
     required String title,
     required int days,
+    KhatmaScope scope = KhatmaScope.quran,
   }) async {
     final today = DateTime.now();
     final end = DateTime(today.year, today.month, today.day + days - 1, 23, 59);
@@ -141,6 +144,7 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
           'division_unit': 'quarter',
           'join_mode': 'approval',
           'ends_at': end.toUtc().toIso8601String(),
+          ..._scope(scope),
         })
         .select('id')
         .single();
@@ -156,7 +160,7 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
       'round': 1,
       'member_id': me['id'],
       'first_quarter': 1,
-      'last_quarter': 240,
+      'last_quarter': scope.quarterCount,
     });
     return id;
   }
@@ -177,11 +181,17 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
           'dedication_type': d.dedicationType?.name,
           'dedication_name': _blankToNull(d.dedicationName),
           'dedication_dua': _blankToNull(d.dedicationDua),
+          ..._scope(d.scope),
         })
         .select('id')
         .single();
     return row['id'] as String;
   }
+
+  /// Left out for the whole Quran, so creating one works before the
+  /// scope column is added.
+  static Map<String, Object> _scope(KhatmaScope s) =>
+      s == KhatmaScope.quran ? const {} : {'scope': s.name};
 
   static String? _blankToNull(String? s) =>
       (s == null || s.trim().isEmpty) ? null : s.trim();

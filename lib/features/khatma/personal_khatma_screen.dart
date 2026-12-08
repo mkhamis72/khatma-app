@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_services.dart';
 import '../../domain/khatma/daily_plan.dart';
 import '../../domain/khatma/khatma.dart';
+import '../../domain/khatma/khatma_scope.dart';
 import '../../domain/khatma/quarter_range.dart';
 import '../../l10n/app_localizations.dart';
 import '../../domain/quran/reading_tracker.dart';
 import '../mushaf/mushaf_screen.dart';
 import 'completion_screen.dart';
 import 'labels.dart';
+import 'scope_choice.dart';
 
 /// A personal khatma: pick a length, then read one portion a day.
 class PersonalKhatmaScreen extends StatefulWidget {
@@ -71,9 +73,15 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
     if (mounted) setState(() => _busy = false);
   }
 
-  Future<void> _start(int days) => _run(() async {
-    final title = AppLocalizations.of(context).personalDefaultTitle;
-    await widget.services.khatmas.createPersonal(title: title, days: days);
+  Future<void> _start(KhatmaScope scope, int days) => _run(() async {
+    final l10n = AppLocalizations.of(context);
+    await widget.services.khatmas.createPersonal(
+      title: scope == KhatmaScope.baqarah
+          ? l10n.baqarahDefaultTitle
+          : l10n.personalDefaultTitle,
+      days: days,
+      scope: scope,
+    );
   });
 
   Future<void> _markRead(
@@ -119,6 +127,7 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
           tracker: ReadingTracker(
             QuarterRange(portion.first, portion.last),
             alreadyRead: claim.readQuarters,
+            scope: d.khatma.scope,
           ),
           onRead: (quarters, read) =>
               widget.services.khatmas.setRead(claim.id, quarters, read),
@@ -161,30 +170,47 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
   }
 }
 
-class _StartView extends StatelessWidget {
+class _StartView extends StatefulWidget {
   const _StartView({required this.busy, required this.onStart});
 
   final bool busy;
-  final ValueChanged<int> onStart;
+  final void Function(KhatmaScope scope, int days) onStart;
+
+  @override
+  State<_StartView> createState() => _StartViewState();
+}
+
+class _StartViewState extends State<_StartView> {
+  KhatmaScope _scope = KhatmaScope.quran;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
+    final dayOptions = _scope == KhatmaScope.baqarah
+        ? const [1, 2, 3, 5, 7, 10, 20]
+        : const [7, 10, 15, 30, 60, 90, 120, 180, 240];
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
         Text(l10n.personalStartTitle, style: theme.textTheme.headlineSmall),
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
+        ScopeChoice(
+          value: _scope,
+          onChanged: (v) => setState(() => _scope = v),
+        ),
+        const SizedBox(height: 16),
         Text(l10n.personalStartHint, style: theme.textTheme.bodyLarge),
         const SizedBox(height: 20),
-        for (final days in const [7, 10, 15, 30, 60, 90, 120, 180, 240])
+        for (final days in dayOptions)
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: OutlinedButton(
-              onPressed: busy ? null : () => onStart(days),
+              onPressed: widget.busy
+                  ? null
+                  : () => widget.onStart(_scope, days),
               child: Text(
-                l10n.personalDays(n(days)),
+                days == 1 ? l10n.personalOneDay : l10n.personalDays(n(days)),
                 style: theme.textTheme.titleLarge,
               ),
             ),
@@ -222,7 +248,8 @@ class _PlanView extends StatelessWidget {
           k.endsAt.day,
         ).difference(DateTime(start.year, start.month, start.day)).inDays +
         1;
-    final plan = dailyQuarterPlan(days.clamp(1, 240));
+    final total = k.scope.quarterCount;
+    final plan = dailyQuarterPlan(days.clamp(1, total), total: total);
     final status = PlanStatus(
       plan: plan,
       startDate: start,
@@ -242,13 +269,13 @@ class _PlanView extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       children: [
         LinearProgressIndicator(
-          value: details.quartersRead / 240,
+          value: details.quartersRead / total,
           minHeight: 12,
           borderRadius: BorderRadius.circular(6),
         ),
         const SizedBox(height: 8),
         Text(
-          l10n.khatmaProgress(n(details.quartersRead), n(240)),
+          l10n.khatmaProgress(n(details.quartersRead), n(total)),
           style: theme.textTheme.titleMedium,
         ),
         Text(
@@ -277,7 +304,7 @@ class _PlanView extends StatelessWidget {
                     style: theme.textTheme.titleLarge,
                   ),
                   Text(
-                    startsAt(l10n, plan[next].first),
+                    startsAt(l10n, plan[next].first, k.scope),
                     style: theme.textTheme.bodyLarge,
                   ),
                   const SizedBox(height: 16),

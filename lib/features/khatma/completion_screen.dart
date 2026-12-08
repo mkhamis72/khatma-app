@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 
 import '../../core/utils/share.dart';
 import '../../domain/khatma/khatma.dart';
+import '../../domain/khatma/khatma_scope.dart';
 import '../../l10n/app_localizations.dart';
 import 'labels.dart';
 
@@ -95,7 +96,12 @@ class _CompletionScreenState extends State<CompletionScreen> {
               ),
             ),
             const SizedBox(height: 24),
-            Text(l10n.khatmDuaTitle, style: theme.textTheme.titleLarge),
+            Text(
+              k.scope == KhatmaScope.baqarah
+                  ? l10n.baqarahDuaTitle
+                  : l10n.khatmDuaTitle,
+              style: theme.textTheme.titleLarge,
+            ),
             const SizedBox(height: 8),
             Text(
               l10n.khatmDua,
@@ -145,7 +151,9 @@ class _CompletionCard extends StatelessWidget {
         children: [
           const Text('۞', style: TextStyle(fontSize: 40, color: green)),
           Text(
-            l10n.completedTitle,
+            khatma.scope == KhatmaScope.baqarah
+                ? l10n.completedTitleBaqarah
+                : l10n.completedTitle,
             textAlign: TextAlign.center,
             style: text.headlineSmall?.copyWith(
               color: green,

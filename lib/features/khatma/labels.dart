@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/utils/arabic_numbers.dart';
 import '../../domain/khatma/division_unit.dart';
 import '../../domain/khatma/khatma.dart';
+import '../../domain/khatma/khatma_scope.dart';
 import '../../domain/khatma/quarter_range.dart';
 import '../../domain/quran/quran.dart';
 import '../../l10n/app_localizations.dart';
@@ -42,9 +43,13 @@ String unitLabel(AppLocalizations l10n, DivisionUnit unit, int index) {
 String quarterLabel(AppLocalizations l10n, int quarter) =>
     unitLabel(l10n, DivisionUnit.quarter, quarter);
 
-String startsAt(AppLocalizations l10n, int quarter) {
-  final q = Quran.quarter(quarter);
-  return l10n.unitStartsAt(q.startSurahName, n(q.startAyah), n(q.startPage));
+String startsAt(
+  AppLocalizations l10n,
+  int quarter, [
+  KhatmaScope scope = KhatmaScope.quran,
+]) {
+  final (surah, ayah, page) = scope.start(quarter);
+  return l10n.unitStartsAt(Quran.surahName(surah), n(ayah), n(page));
 }
 
 /// "الجزء ٣" or "من الجزء ٣ لحد الجزء ٥".

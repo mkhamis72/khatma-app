@@ -2,9 +2,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
 import '../../domain/khatma/division_unit.dart';
+import '../../domain/khatma/khatma_scope.dart';
 import '../../domain/khatma/khatma.dart';
 import '../../l10n/app_localizations.dart';
 import 'labels.dart';
+import 'scope_choice.dart';
 
 /// One scrolling form with sensible defaults; most people only type a name.
 class CreateKhatmaScreen extends StatefulWidget {
@@ -28,6 +30,7 @@ class _CreateKhatmaScreenState extends State<CreateKhatmaScreen> {
 
   DedicationType? _dedication;
   DivisionUnit _unit = DivisionUnit.juz;
+  KhatmaScope _scope = KhatmaScope.quran;
   late DateTime _endDate = _today.add(const Duration(days: 7));
   Recurrence _recurrence = Recurrence.once;
   JoinMode _joinMode = JoinMode.link;
@@ -83,6 +86,7 @@ class _CreateKhatmaScreenState extends State<CreateKhatmaScreen> {
       final id = await widget.services.khatmas.create(
         KhatmaDraft(
           title: _title.text,
+          scope: _scope,
           unit: _unit,
           // End of the chosen day.
           endsAt: DateTime(_endDate.year, _endDate.month, _endDate.day, 23, 59),
@@ -151,6 +155,11 @@ class _CreateKhatmaScreenState extends State<CreateKhatmaScreen> {
                 hintText: l10n.createNameHint,
                 errorText: _titleError,
               ),
+            ),
+            const SizedBox(height: 8),
+            ScopeChoice(
+              value: _scope,
+              onChanged: (v) => setState(() => _scope = v),
             ),
             heading(l10n.createDedication),
             choices<DedicationType?>(

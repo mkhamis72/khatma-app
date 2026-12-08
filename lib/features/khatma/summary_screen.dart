@@ -4,7 +4,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/utils/share.dart';
 import '../../domain/khatma/khatma.dart';
 import '../../domain/khatma/quarter_range.dart';
-import '../../domain/quran/quran.dart';
 import '../../l10n/app_localizations.dart';
 import 'labels.dart';
 
@@ -18,7 +17,7 @@ typedef MemberShare = ({
 
 /// Who holds what in the current round, what is read, and what is left.
 class ShareSummary {
-  ShareSummary(KhatmaDetails d) {
+  ShareSummary(KhatmaDetails d) : total = d.khatma.scope.quarterCount {
     final byMember = <String, List<Claim>>{};
     for (final c in d.claims) {
       (byMember[c.memberId] ??= []).add(c);
@@ -49,15 +48,15 @@ class ShareSummary {
     claimed = shares.fold(0, (s, e) => s + e.quarters);
     read = shares.fold(0, (s, e) => s + e.read);
 
-    final taken = List.filled(Quran.quarterCount + 1, false);
+    final taken = List.filled(total + 1, false);
     for (final c in d.claims) {
       for (var q = c.range.first; q <= c.range.last; q++) {
         taken[q] = true;
       }
     }
     int? start;
-    for (var q = 1; q <= Quran.quarterCount + 1; q++) {
-      final free = q <= Quran.quarterCount && !taken[q];
+    for (var q = 1; q <= total + 1; q++) {
+      final free = q <= total && !taken[q];
       if (free && start == null) start = q;
       if (!free && start != null) {
         freeRanges.add(QuarterRange(start, q - 1));
@@ -66,13 +65,16 @@ class ShareSummary {
     }
   }
 
+  /// Quarters in the khatma (240, or 20 for Al-Baqarah).
+  final int total;
+
   late final List<MemberShare> shares;
   late final int claimed;
   late final int read;
   final List<QuarterRange> freeRanges = [];
 
-  int get left => Quran.quarterCount - read;
-  int get unclaimed => Quran.quarterCount - claimed;
+  int get left => total - read;
+  int get unclaimed => total - claimed;
 }
 
 class SummaryScreen extends StatelessWidget {
@@ -96,7 +98,7 @@ class SummaryScreen extends StatelessWidget {
     return [
       '📖 ${k.title}',
       ?dedication,
-      l10n.khatmaProgress(n(sum.read), n(Quran.quarterCount)),
+      l10n.khatmaProgress(n(sum.read), n(sum.total)),
       l10n.summaryLeft(n(sum.left)),
       '',
       for (final s in sum.shares) ...[
@@ -137,12 +139,12 @@ class SummaryScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      l10n.khatmaProgress(n(sum.read), n(Quran.quarterCount)),
+                      l10n.khatmaProgress(n(sum.read), n(sum.total)),
                       style: theme.textTheme.titleLarge,
                     ),
                     const SizedBox(height: 8),
                     LinearProgressIndicator(
-                      value: sum.read / Quran.quarterCount,
+                      value: sum.read / sum.total,
                       minHeight: 10,
                       borderRadius: BorderRadius.circular(5),
                     ),

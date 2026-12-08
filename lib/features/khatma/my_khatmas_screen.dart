@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../app_services.dart';
 import '../../core/utils/confirm.dart';
 import '../../domain/khatma/khatma.dart';
-import '../../domain/quran/quran.dart';
+import '../../domain/khatma/khatma_scope.dart';
 import '../../l10n/app_localizations.dart';
 import 'create_khatma_screen.dart';
 import 'join_khatma_screen.dart';
@@ -183,6 +183,13 @@ class _KhatmaCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(k.title, style: theme.textTheme.titleLarge),
+              if (k.scope == KhatmaScope.baqarah)
+                Text(
+                  l10n.khatmaScopeBaqarahTag,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    color: theme.colorScheme.primary,
+                  ),
+                ),
               if (dedication != null)
                 Text(dedication, style: theme.textTheme.bodyLarge),
               const SizedBox(height: 12),
@@ -200,7 +207,8 @@ class _KhatmaCard extends StatelessWidget {
                 ),
               ] else ...[
                 LinearProgressIndicator(
-                  value: summary.quartersRead / Quran.quarterCount,
+                  value:
+                      summary.quartersRead / summary.khatma.scope.quarterCount,
                   minHeight: 10,
                   borderRadius: BorderRadius.circular(5),
                 ),
@@ -208,7 +216,7 @@ class _KhatmaCard extends StatelessWidget {
                 Text(
                   l10n.khatmaProgress(
                     n(summary.quartersRead),
-                    n(Quran.quarterCount),
+                    n(summary.khatma.scope.quarterCount),
                   ),
                 ),
                 Text(l10n.khatmaEnds(formatDate(context, k.endsAt))),

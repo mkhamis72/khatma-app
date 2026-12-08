@@ -1,4 +1,5 @@
 import 'division_unit.dart';
+import 'khatma_scope.dart';
 import 'quarter_range.dart';
 
 enum JoinMode { link, approval }
@@ -19,6 +20,7 @@ class KhatmaDraft {
     required this.title,
     required this.unit,
     required this.endsAt,
+    this.scope = KhatmaScope.quran,
     this.joinMode = JoinMode.link,
     this.dedicationType,
     this.dedicationName,
@@ -30,6 +32,7 @@ class KhatmaDraft {
   final String title;
   final DivisionUnit unit;
   final DateTime endsAt;
+  final KhatmaScope scope;
   final JoinMode joinMode;
   final DedicationType? dedicationType;
   final String? dedicationName;
@@ -51,6 +54,7 @@ class Khatma {
     required this.isActive,
     this.isCompleted = false,
     this.kind = KhatmaKind.group,
+    this.scope = KhatmaScope.quran,
     this.createdAt,
     this.recurrenceDays,
     this.dedicationType,
@@ -69,10 +73,13 @@ class Khatma {
   final String inviteCode;
   final bool isActive;
 
-  /// A one-time khatma whose 240 quarters have all been read.
+  /// A one-time khatma whose quarters have all been read.
   final bool isCompleted;
 
   final KhatmaKind kind;
+
+  /// The whole Quran, or Surat Al-Baqarah.
+  final KhatmaScope scope;
   final DateTime? createdAt;
   final DedicationType? dedicationType;
   final String? dedicationName;
@@ -162,7 +169,7 @@ class KhatmaDetails {
   List<Claim> get unfinishedClaims =>
       claims.where((c) => !c.isComplete).toList();
 
-  int get unclaimedQuarters => 240 - quartersClaimed;
+  int get unclaimedQuarters => khatma.scope.quarterCount - quartersClaimed;
 
   Member? get me => members.where((m) => m.userId == myUserId).firstOrNull;
 
@@ -173,7 +180,7 @@ class KhatmaDetails {
   Claim? claimAt(int quarter) =>
       claims.where((c) => c.range.contains(quarter)).firstOrNull;
 
-  /// Quarters read across all shares, out of 240.
+  /// Quarters read across all shares, out of the khatma's quarter count.
   int get quartersRead => claims.fold(0, (n, c) => n + c.readQuarters.length);
 
   int get quartersClaimed => claims.fold(0, (n, c) => n + c.range.length);

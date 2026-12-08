@@ -9,9 +9,9 @@ import '../../core/utils/confirm.dart';
 import '../../core/utils/share.dart';
 import '../../data/khatma_repository.dart';
 import '../../domain/khatma/division_unit.dart';
+import '../../domain/khatma/khatma_scope.dart';
 import '../../domain/khatma/khatma.dart';
 import '../../domain/khatma/quarter_range.dart';
-import '../../domain/quran/quran.dart';
 import '../../domain/quran/reading_tracker.dart';
 import '../mushaf/mushaf_screen.dart';
 import '../../l10n/app_localizations.dart';
@@ -266,7 +266,11 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
       MaterialPageRoute<void>(
         builder: (_) => MushafScreen(
           settings: widget.services.settings,
-          tracker: ReadingTracker(claim.range, alreadyRead: claim.readQuarters),
+          tracker: ReadingTracker(
+            claim.range,
+            alreadyRead: claim.readQuarters,
+            scope: _details?.khatma.scope ?? KhatmaScope.quran,
+          ),
           onRead: (quarters, read) => _repo.setRead(claim.id, quarters, read),
         ),
       ),
@@ -400,12 +404,22 @@ class _Header extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                l10n.completedTitle,
+                k.scope == KhatmaScope.baqarah
+                    ? l10n.completedTitleBaqarah
+                    : l10n.completedTitle,
                 textAlign: TextAlign.center,
                 style: theme.textTheme.headlineSmall?.copyWith(
                   color: theme.colorScheme.primary,
                 ),
               ),
+            ),
+          if (k.scope == KhatmaScope.baqarah)
+            Text(
+              l10n.khatmaScopeBaqarahTag,
+              style: theme.textTheme.titleLarge?.copyWith(
+                color: theme.colorScheme.primary,
+              ),
+              textAlign: TextAlign.center,
             ),
           if (dedication != null)
             Text(
@@ -434,16 +448,16 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 16),
           LinearProgressIndicator(
             value:
-                (k.isCompleted ? Quran.quarterCount : details.quartersRead) /
-                Quran.quarterCount,
+                (k.isCompleted ? k.scope.quarterCount : details.quartersRead) /
+                k.scope.quarterCount,
             minHeight: 12,
             borderRadius: BorderRadius.circular(6),
           ),
           const SizedBox(height: 8),
           Text(
             l10n.khatmaProgress(
-              n(k.isCompleted ? Quran.quarterCount : details.quartersRead),
-              n(Quran.quarterCount),
+              n(k.isCompleted ? k.scope.quarterCount : details.quartersRead),
+              n(k.scope.quarterCount),
             ),
             style: theme.textTheme.titleMedium,
           ),
@@ -485,16 +499,17 @@ class _UnitList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final unit = details.khatma.unit;
+    final scope = details.khatma.scope;
     return ListView.builder(
-      itemCount: unit.unitsInQuran + 1,
+      itemCount: scope.unitCount(unit) + 1,
       itemBuilder: (context, i) => i == 0
           ? header
           : _UnitTile(
               details: details,
               index: i,
-              onTap: () => onTap(QuarterRange.ofUnits(unit, i)),
-              onAdd: () => onAdd(QuarterRange.ofUnits(unit, i)),
-              onRemove: () => onRemove(QuarterRange.ofUnits(unit, i)),
+              onTap: () => onTap(scope.unit(unit, i)),
+              onAdd: () => onAdd(scope.unit(unit, i)),
+              onRemove: () => onRemove(scope.unit(unit, i)),
             ),
     );
   }
@@ -521,7 +536,8 @@ class _UnitTile extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final unit = details.khatma.unit;
-    final range = QuarterRange.ofUnits(unit, index);
+    final scope = details.khatma.scope;
+    final range = scope.unit(unit, index);
     final claim = details.claimAt(range.first);
     final owner = claim == null ? null : details.memberById(claim.memberId);
     final isMine = owner != null && owner.userId == details.myUserId;
@@ -565,7 +581,7 @@ class _UnitTile extends StatelessWidget {
                       style: theme.textTheme.titleLarge?.copyWith(color: fg),
                     ),
                     Text(
-                      startsAt(l10n, range.first),
+                      startsAt(l10n, range.first, scope),
                       style: theme.textTheme.bodyMedium?.copyWith(color: fg),
                     ),
                     // The reader's name stays, before and after reading.
@@ -648,14 +664,15 @@ class _ClaimSheetState extends State<_ClaimSheet> {
   DivisionUnit get _unit => widget.details.khatma.unit;
   int get _firstIndex => unitIndexOf(_unit, widget.start.first);
 
+  KhatmaScope get _scope => widget.details.khatma.scope;
+
   QuarterRange get _range =>
-      QuarterRange.ofUnits(_unit, _firstIndex, _firstIndex + _count - 1);
+      _scope.units(_unit, _firstIndex, _firstIndex + _count - 1);
 
   bool get _canAddNext {
     final next = _firstIndex + _count;
-    if (next > _unit.unitsInQuran) return false;
-    return widget.details.claimAt(QuarterRange.ofUnits(_unit, next).first) ==
-        null;
+    if (next > _scope.unitCount(_unit)) return false;
+    return widget.details.claimAt(_scope.unit(_unit, next).first) == null;
   }
 
   @override
@@ -679,7 +696,7 @@ class _ClaimSheetState extends State<_ClaimSheet> {
               rangeLabel(l10n, _unit, _range),
               style: theme.textTheme.titleLarge,
             ),
-            Text(startsAt(l10n, _range.first)),
+            Text(startsAt(l10n, _range.first, _scope)),
             const SizedBox(height: 12),
             Row(
               children: [
@@ -850,7 +867,7 @@ class _ReadingSheetState extends State<_ReadingSheet> {
                 quarterLabel(l10n, q),
                 style: theme.textTheme.titleMedium,
               ),
-              subtitle: Text(startsAt(l10n, q)),
+              subtitle: Text(startsAt(l10n, q, widget.details.khatma.scope)),
             ),
           // A share can only be cancelled while nothing in it is read.
           if (_read.isEmpty) ...[

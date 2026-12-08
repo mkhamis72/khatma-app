@@ -617,5 +617,13 @@
   "adhkarDelete": "احذف الذكر",
   "adhkarDeleteConfirm": "تحذف الذكر ده؟",
   "adhkarMineEmpty": "لسه ما ضفتش أذكار. دوس على «أضف ذكر» وضيف أي ذكر تحب تقوله كل يوم.",
-  "adhkarSource": "المصدر: حصن المسلم"
+  "adhkarSource": "المصدر: حصن المسلم",
+  "scopeQuestion": "هتختم إيه؟",
+  "scopeQuran": "القرآن كله",
+  "scopeBaqarah": "سورة البقرة",
+  "baqarahDefaultTitle": "ختمة سورة البقرة",
+  "personalOneDay": "يوم واحد",
+  "completedTitleBaqarah": "تمّت ختمة سورة البقرة بحمد الله",
+  "baqarahDuaTitle": "دعاء بعد القراءة",
+  "khatmaScopeBaqarahTag": "سورة البقرة"
 }

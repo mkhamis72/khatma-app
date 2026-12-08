@@ -16,14 +16,18 @@ List<PageRange> dailyPagePlan(int days, {int firstPage = 1}) {
   });
 }
 
-/// Splits the 240 quarters over [days] days for a personal khatma, so each
-/// day's portion can be logged like a group share. Day i (0-based) gets
-/// quarters [first, last]; earlier days never get more than later ones.
-List<({int first, int last})> dailyQuarterPlan(int days) {
-  RangeError.checkValueInInterval(days, 1, Quran.quarterCount, 'days');
+/// Splits [total] quarters (the 240 of the Quran by default) over [days]
+/// days for a personal khatma, so each day's portion can be logged like a
+/// group share. Day i (0-based) gets quarters [first, last]; earlier days
+/// never get more than later ones.
+List<({int first, int last})> dailyQuarterPlan(
+  int days, {
+  int total = Quran.quarterCount,
+}) {
+  RangeError.checkValueInInterval(days, 1, total, 'days');
   return List.generate(days, (i) {
-    final start = 1 + (i * Quran.quarterCount) ~/ days;
-    final end = ((i + 1) * Quran.quarterCount) ~/ days;
+    final start = 1 + (i * total) ~/ days;
+    final end = ((i + 1) * total) ~/ days;
     return (first: start, last: end);
   });
 }
