@@ -8,7 +8,7 @@
     <!-- City-level location for the Qibla and prayer times; stays on the phone. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application
-        android:label="ختمة"
+        android:label="ختمة - Khatma"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
