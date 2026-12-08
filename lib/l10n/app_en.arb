@@ -258,11 +258,16 @@
   "prayerAlertsNeedPlace": "Set your location on the prayer times screen for the reminder to work",
   "prayerSound": "Reminder sound",
   "prayerSoundNormal": "Normal notification sound",
-  "prayerSoundAdhan": "Adhan",
-  "prayerMethod": "Calculation method",
+    "prayerMethod": "Calculation method",
   "prayerMethodAuto": "Automatic for the country ({method})",
   "prayerChannel": "Prayer times",
-  "prayerChannelAdhan": "Prayer times with adhan",
+  "prayerChannelAdhan": "Prayer times: {sound}",
   "prayerAlertTitle": "{prayer} prayer",
-  "prayerAlertBody": "It is time for {prayer} prayer"
+  "prayerAlertBody": "It is time for {prayer} prayer",
+  "adhanEgypt": "Egypt adhan",
+  "adhanMakkah": "Makkah adhan",
+  "adhanMadinah": "Madinah adhan",
+  "adhanAbdulBasit": "Abdul-Basit adhan",
+  "adhanMinshawi": "Minshawi adhan",
+  "prayerSoundTry": "Hear it"
 }

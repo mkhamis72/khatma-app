@@ -125,12 +125,12 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Plays the adhan with the prayer notification instead of the usual
-  /// notification sound.
-  bool get prayerAdhan => _prefs.getBool('prayerAdhan') ?? false;
-  set prayerAdhan(bool value) {
-    if (value == prayerAdhan) return;
-    _prefs.setBool('prayerAdhan', value);
+  /// Sound of the prayer notification: '' for the phone's usual sound, or
+  /// one of the adhans (see `adhanSounds`).
+  String get prayerSound => _prefs.getString('prayerSound') ?? '';
+  set prayerSound(String value) {
+    if (value == prayerSound) return;
+    _prefs.setString('prayerSound', value);
     notifyListeners();
   }
 

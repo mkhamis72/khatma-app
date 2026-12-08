@@ -6,9 +6,19 @@ import '../../l10n/app_localizations.dart';
 import '../settings/app_settings.dart';
 import 'prayer_times.dart';
 
-/// The adhan sound is in `android/app/src/main/res/raw/adhan.mp3`
-/// (Abdul-Basit recording, via PrayTimes.org).
-const adhanSoundReady = true;
+/// The adhans the user can pick, by the name of their file in
+/// `android/app/src/main/res/raw/adhan_<name>.mp3` (recordings via
+/// PrayTimes.org).
+const adhanSounds = ['egypt', 'makkah', 'madinah', 'abdulbasit', 'minshawi'];
+
+String adhanName(AppLocalizations l10n, String sound) => switch (sound) {
+  'egypt' => l10n.adhanEgypt,
+  'makkah' => l10n.adhanMakkah,
+  'madinah' => l10n.adhanMadinah,
+  'abdulbasit' => l10n.adhanAbdulBasit,
+  'minshawi' => l10n.adhanMinshawi,
+  _ => l10n.prayerSoundNormal,
+};
 
 /// Notifications at prayer times, set by the phone itself so they work
 /// without a connection.
@@ -19,8 +29,15 @@ abstract class PrayerAlerts {
   /// Asks to allow notifications (and on time alarms). True when allowed.
   Future<bool> requestPermission();
 
-  /// Replaces all earlier prayer notifications with these.
-  Future<void> schedule(List<(Prayer, DateTime)> times, {required bool adhan});
+  /// Replaces all earlier prayer notifications with these, played with
+  /// [sound] (see `AppSettings.prayerSound`).
+  Future<void> schedule(
+    List<(Prayer, DateTime)> times, {
+    required String sound,
+  });
+
+  /// Shows a notification now with [sound], so the user can hear it.
+  Future<void> preview(String sound);
 
   Future<void> cancel();
 }
@@ -38,8 +55,11 @@ class NoPrayerAlerts implements PrayerAlerts {
   @override
   Future<void> schedule(
     List<(Prayer, DateTime)> times, {
-    required bool adhan,
+    required String sound,
   }) async {}
+
+  @override
+  Future<void> preview(String sound) async {}
 
   @override
   Future<void> cancel() async {}
@@ -74,24 +94,16 @@ class LocalPrayerAlerts implements PrayerAlerts {
     return allowed;
   }
 
-  @override
-  Future<void> schedule(
-    List<(Prayer, DateTime)> times, {
-    required bool adhan,
-  }) async {
-    await cancel();
-    final l10n = lookupAppLocalizations(const Locale('ar'));
-    final exact = await _android?.canScheduleExactNotifications() ?? false;
-    final withAdhan = adhan && adhanSoundReady;
+  static NotificationDetails _details(AppLocalizations l10n, String sound) {
     // A channel's sound can't change once made, so each sound has its own.
-    final details = NotificationDetails(
-      android: withAdhan
+    return NotificationDetails(
+      android: adhanSounds.contains(sound)
           ? AndroidNotificationDetails(
-              'prayer_adhan',
-              l10n.prayerChannelAdhan,
+              'prayer_adhan_$sound',
+              l10n.prayerChannelAdhan(adhanName(l10n, sound)),
               importance: Importance.max,
               priority: Priority.max,
-              sound: const RawResourceAndroidNotificationSound('adhan'),
+              sound: RawResourceAndroidNotificationSound('adhan_$sound'),
               category: AndroidNotificationCategory.alarm,
             )
           : AndroidNotificationDetails(
@@ -101,6 +113,28 @@ class LocalPrayerAlerts implements PrayerAlerts {
               priority: Priority.max,
             ),
     );
+  }
+
+  @override
+  Future<void> preview(String sound) async {
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    await _plugin.show(
+      id: _firstId - 1,
+      title: l10n.prayerAlertTitle(l10n.prayerDhuhr),
+      body: adhanName(l10n, sound),
+      notificationDetails: _details(l10n, sound),
+    );
+  }
+
+  @override
+  Future<void> schedule(
+    List<(Prayer, DateTime)> times, {
+    required String sound,
+  }) async {
+    await cancel();
+    final l10n = lookupAppLocalizations(const Locale('ar'));
+    final exact = await _android?.canScheduleExactNotifications() ?? false;
+    final details = _details(l10n, sound);
     var id = _firstId;
     for (final (prayer, at) in times.take(_maxCount)) {
       final name = prayerName(l10n, prayer);
@@ -164,7 +198,7 @@ class PrayerAlertScheduler {
     final place = settings.place;
     return [
       settings.prayerAlerts,
-      settings.prayerAdhan,
+      settings.prayerSound,
       settings.prayerMethod,
       place?.latitude,
       place?.longitude,
@@ -183,7 +217,7 @@ class PrayerAlertScheduler {
     final method = prayerMethodFor(place, settings.prayerMethod);
     await alerts.schedule(
       upcomingPrayers(_now(), place, method, days: days - 1),
-      adhan: settings.prayerAdhan,
+      sound: settings.prayerSound,
     );
   }
 }

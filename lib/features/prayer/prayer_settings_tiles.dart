@@ -66,24 +66,26 @@ class PrayerSettingsTiles extends StatelessWidget {
             value: settings.prayerAlerts,
             onChanged: (v) => _setAlerts(context, v),
           ),
-          if (settings.prayerAlerts && adhanSoundReady) ...[
+          if (settings.prayerAlerts) ...[
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(l10n.prayerSound, style: theme.textTheme.titleLarge),
             ),
-            RadioGroup<bool>(
-              groupValue: settings.prayerAdhan,
-              onChanged: (v) => settings.prayerAdhan = v!,
+            RadioGroup<String>(
+              groupValue: settings.prayerSound,
+              onChanged: (v) => settings.prayerSound = v!,
               child: Column(
                 children: [
-                  RadioListTile<bool>(
-                    title: Text(l10n.prayerSoundNormal),
-                    value: false,
-                  ),
-                  RadioListTile<bool>(
-                    title: Text(l10n.prayerSoundAdhan),
-                    value: true,
-                  ),
+                  for (final sound in ['', ...adhanSounds])
+                    RadioListTile<String>(
+                      title: Text(adhanName(l10n, sound)),
+                      value: sound,
+                      secondary: IconButton(
+                        tooltip: l10n.prayerSoundTry,
+                        icon: const Icon(Icons.volume_up_rounded),
+                        onPressed: () => alerts.preview(sound),
+                      ),
+                    ),
                 ],
               ),
             ),

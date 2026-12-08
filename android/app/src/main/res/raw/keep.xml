@@ -2,4 +2,4 @@
 <!-- The adhan is only named at run time (notification sound), so keep it
      when release builds strip unused resources. -->
 <resources xmlns:tools="http://schemas.android.com/tools"
-    tools:keep="@raw/adhan" />
+    tools:keep="@raw/adhan_*" />

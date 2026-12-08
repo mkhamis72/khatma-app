@@ -25,7 +25,8 @@ class FakePrayerAlerts implements PrayerAlerts {
   int permissionAsks = 0;
   int cancels = 0;
   List<(Prayer, DateTime)>? scheduled;
-  bool? adhan;
+  String? sound;
+  final previews = <String>[];
 
   @override
   bool get supported => true;
@@ -39,11 +40,14 @@ class FakePrayerAlerts implements PrayerAlerts {
   @override
   Future<void> schedule(
     List<(Prayer, DateTime)> times, {
-    required bool adhan,
+    required String sound,
   }) async {
     scheduled = times;
-    this.adhan = adhan;
+    this.sound = sound;
   }
+
+  @override
+  Future<void> preview(String sound) async => previews.add(sound);
 
   @override
   Future<void> cancel() async {
@@ -146,11 +150,11 @@ void main() {
       settings.place = cairo;
       await pumpEventQueue();
       expect(alerts.scheduled, hasLength(3 + 9 * 5));
-      expect(alerts.adhan, isFalse);
+      expect(alerts.sound, '');
 
-      settings.prayerAdhan = true;
+      settings.prayerSound = 'makkah';
       await pumpEventQueue();
-      expect(alerts.adhan, isTrue);
+      expect(alerts.sound, 'makkah');
 
       final before = alerts.scheduled!.last.$2; // Isha differs
       settings.prayerMethod = 'ummAlQura';
@@ -232,13 +236,16 @@ void main() {
       expect(alerts.permissionAsks, 1);
       expect(settings.prayerAlerts, isTrue);
 
-      // The sound can be the adhan; the normal sound is the default.
-      expect(settings.prayerAdhan, isFalse);
-      await tester.ensureVisible(find.text('الأذان'));
+      // The sound can be one of the adhans; the usual sound is the default.
+      expect(settings.prayerSound, '');
+      final egypt = find.text('أذان مصر');
+      await tester.ensureVisible(egypt);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('الأذان'));
+      await tester.tap(egypt);
       await tester.pumpAndSettle();
-      expect(settings.prayerAdhan, isTrue);
+      expect(settings.prayerSound, 'egypt');
+      await tester.tap(find.byTooltip('اسمع الصوت').at(1));
+      expect(alerts.previews, ['egypt']);
 
       alerts.allow = false;
       await tester.tap(toggle);
