@@ -7,6 +7,7 @@ import '../khatma/khatma_screen.dart';
 import '../khatma/my_khatmas_screen.dart';
 import '../khatma/personal_khatma_screen.dart';
 import '../mushaf/mushaf_screen.dart';
+import '../qibla/qibla_screen.dart';
 import '../quran_index/quran_index_screen.dart';
 import '../settings/settings_screen.dart';
 
@@ -110,6 +111,12 @@ class _HomeScreenState extends State<HomeScreen> {
               title: l10n.homeQuranIndex,
               subtitle: l10n.homeQuranIndexHint,
               onTap: () => open(QuranIndexScreen(settings: services.settings)),
+            ),
+            _HomeCard(
+              icon: Icons.explore_rounded,
+              title: l10n.homeQibla,
+              subtitle: l10n.homeQiblaHint,
+              onTap: () => open(QiblaScreen(services: services)),
             ),
             _HomeCard(
               icon: Icons.settings_rounded,

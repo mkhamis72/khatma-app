@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'app.dart';
 import 'app_services.dart';
 import 'core/backend/backend_config.dart';
+import 'core/location/compass.dart';
+import 'core/location/location_service.dart';
 import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
@@ -41,6 +43,8 @@ Future<void> main() async {
         khatmas: SupabaseKhatmaRepository(client),
         reminders: reminders,
         push: push,
+        location: DeviceLocationService(),
+        compass: SensorCompass(),
         // Web invite links look like https://…/khatma-app/?invite=ABC234
         inviteCode: inviteCodeFrom(Uri.base),
       ),

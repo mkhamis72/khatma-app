@@ -1,5 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../location/place.dart';
 
 /// Text sizes offered to the user. Starts larger than the system default
 /// because most users are older.
@@ -77,6 +81,26 @@ class AppSettings extends ChangeNotifier {
   set mushafLargeText(bool value) {
     if (value == mushafLargeText) return;
     _prefs.setBool('mushafLargeText', value);
+    notifyListeners();
+  }
+
+  /// Where the user is, for the Qibla and prayer times; null until known.
+  Place? get place {
+    final raw = _prefs.getString('place');
+    if (raw == null) return null;
+    try {
+      return Place.fromJson(jsonDecode(raw) as Map<String, Object?>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  set place(Place? value) {
+    if (value == null) {
+      _prefs.remove('place');
+    } else {
+      _prefs.setString('place', jsonEncode(value.toJson()));
+    }
     notifyListeners();
   }
 
