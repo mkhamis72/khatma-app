@@ -316,5 +316,22 @@
   "cancelKhatmaDone": "The khatma was cancelled",
   "adhkarProgress": "Said {said} of {count}",
   "adhkarUndoOne": "Undo one",
-  "adhkarNotDone": "Not done"
+  "adhkarNotDone": "Not done",
+  "homeDuas": "Duas",
+  "homeDuasHint": "For sleep, leaving home, travel, the deceased and more",
+  "duasTitle": "Duas",
+  "duaForMale": "For a man",
+  "duaForFemale": "For a woman",
+  "duaTimes": "Times: {count}",
+  "duasMine": "My duas",
+  "duasMineHint": "Duas you add yourself",
+  "duasAdd": "Add a dua",
+  "duasEdit": "Edit dua",
+  "duasText": "Dua text",
+  "duasEmptyText": "Write the dua",
+  "duasOccasion": "Occasion (optional)",
+  "duasOccasionHint": "e.g. for my mother, before an exam",
+  "duasDelete": "Delete dua",
+  "duasDeleteConfirm": "Delete this dua?",
+  "duasMineEmpty": "No duas yet. Tap “Add a dua” and write any dua you want to keep here."
 }
