@@ -184,6 +184,27 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
     navigator.pop();
   }
 
+  Future<void> _cancel(KhatmaDetails d) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final navigator = Navigator.of(context);
+    final ok = await confirm(
+      context,
+      l10n.cancelKhatmaConfirm(d.khatma.title),
+      yes: l10n.cancelKhatmaYes,
+      no: l10n.cancelKhatmaNo,
+    );
+    if (!ok) return;
+    try {
+      await _repo.cancel(d.khatma.id);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
+      return;
+    }
+    messenger.showSnackBar(SnackBar(content: Text(l10n.cancelKhatmaDone)));
+    navigator.pop();
+  }
+
   /// Runs a change, shows a message on failure, then reloads.
   Future<void> _act(Future<void> Function() action) async {
     final l10n = AppLocalizations.of(context);
@@ -312,13 +333,16 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
                 await _load();
               },
             ),
-          if (d != null && d.me != null && d.me!.role != MemberRole.owner)
+          if (d != null && d.me != null)
             PopupMenuButton<String>(
               tooltip: l10n.khatmaMore,
               icon: const Icon(Icons.more_vert_rounded, size: 30),
-              onSelected: (_) => _leave(d),
+              onSelected: (v) => v == 'cancel' ? _cancel(d) : _leave(d),
               itemBuilder: (_) => [
-                PopupMenuItem(value: 'leave', child: Text(l10n.leaveKhatma)),
+                if (d.me!.role == MemberRole.owner)
+                  PopupMenuItem(value: 'cancel', child: Text(l10n.cancelKhatma))
+                else
+                  PopupMenuItem(value: 'leave', child: Text(l10n.leaveKhatma)),
               ],
             ),
         ],

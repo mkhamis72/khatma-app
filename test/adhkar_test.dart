@@ -159,6 +159,59 @@ void main() {
       );
     });
 
+    testWidgets('the counter shows progress and a mistaken tap can be undone', (
+      tester,
+    ) async {
+      await pump(tester);
+      final card = find.byKey(const ValueKey('m:ikhlas'));
+      await tester.scrollUntilVisible(card, 300, scrollable: list('m:'));
+      await tester.pumpAndSettle();
+      Finder inCard(String t) =>
+          find.descendant(of: card, matching: find.text(t));
+      expect(inCard('ارجع مرة'), findsNothing);
+
+      await tester.tap(card);
+      await tester.pump();
+      expect(inCard('قلته ١ من ٣'), findsOneWidget);
+      expect(inCard('٢'), findsOneWidget);
+      await tester.tap(inCard('ارجع مرة'));
+      await tester.pump();
+      expect(inCard('٣'), findsOneWidget);
+      expect(inCard('ارجع مرة'), findsNothing);
+
+      for (var i = 0; i < 3; i++) {
+        await tester.tap(card);
+        await tester.pump();
+      }
+      expect(inCard('تم ✓'), findsOneWidget);
+      expect(inCard('قلته ٣ من ٣'), findsOneWidget);
+      await tester.tap(inCard('ارجع مرة'));
+      await tester.pump();
+      expect(inCard('تم ✓'), findsNothing);
+      expect(inCard('١'), findsOneWidget);
+    });
+
+    testWidgets('a once-only dhikr can be marked not done', (tester) async {
+      await pump(tester);
+      final once = builtInAdhkar.firstWhere(
+        (d) => d.inMorning() && d.count == 1,
+      );
+      final card = find.byKey(ValueKey('m:${once.id}'));
+      await tester.scrollUntilVisible(card, 300, scrollable: list('m:'));
+      await tester.pumpAndSettle();
+      await tester.tap(card);
+      await tester.pump();
+      Finder inCard(String t) =>
+          find.descendant(of: card, matching: find.text(t));
+      expect(inCard('تم ✓'), findsOneWidget);
+      await tester.ensureVisible(inCard('لم يتم'));
+      await tester.pumpAndSettle();
+      await tester.tap(inCard('لم يتم'));
+      await tester.pump();
+      expect(inCard('تم ✓'), findsNothing);
+      expect(inCard('١'), findsOneWidget);
+    });
+
     testWidgets('evening opens first in the evening', (tester) async {
       await pump(tester, hour: 18);
       expect(find.text('ذكّرني بأذكار المساء'), findsOneWidget);

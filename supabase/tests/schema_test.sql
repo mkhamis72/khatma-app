@@ -459,4 +459,47 @@ select pg_temp.expect(
   'the read short juz stays, the unread juz is freed');
 reset role;
 
+-- Cancelling a khatma: owner only; members are told; nothing more can be claimed.
+set role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+insert into khatmas (id, title, division_unit, ends_at, invite_code)
+values ('c0000000-0000-0000-0000-000000000001', 'ختمة تتلغي', 'juz', now() + interval '7 days', 'CANC01');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select join_khatma('CANC01');
+select id as canc_bilal from khatma_members
+where khatma_id = 'c0000000-0000-0000-0000-000000000001' and user_id = auth.uid() \gset
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+update khatma_members set role = 'admin' where id = :'canc_bilal';
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error($$select cancel_khatma('c0000000-0000-0000-0000-000000000001')$$,
+  'a co-admin cannot cancel');
+select pg_temp.expect_error(
+  $$update khatmas set status = 'cancelled' where id = 'c0000000-0000-0000-0000-000000000001'$$,
+  'a co-admin cannot cancel by editing the khatma');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select cancel_khatma('c0000000-0000-0000-0000-000000000001');
+reset role;
+select pg_temp.expect((select status from khatmas where id = 'c0000000-0000-0000-0000-000000000001') = 'cancelled',
+  'the owner cancels the khatma');
+select pg_temp.expect(
+  (select count(*) from notifications
+   where khatma_id = 'c0000000-0000-0000-0000-000000000001' and sent_at is null
+     and user_id = '00000000-0000-0000-0000-00000000000b') = 1
+  and (select count(*) from notifications
+       where khatma_id = 'c0000000-0000-0000-0000-000000000001'
+         and user_id = '00000000-0000-0000-0000-00000000000a') = 0,
+  'members are told, not the owner');
+set role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000b');
+select pg_temp.expect_error(format(
+  'insert into claims (khatma_id, round, member_id, first_quarter, last_quarter) values (%L, 1, %L, 1, 8)',
+  'c0000000-0000-0000-0000-000000000001', :'canc_bilal'), 'no claims in a cancelled khatma');
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+insert into khatmas (id, title, kind, ends_at, invite_code)
+values ('c0000000-0000-0000-0000-000000000002', 'ختمتي', 'individual', now() + interval '30 days', 'CANC02');
+select cancel_khatma('c0000000-0000-0000-0000-000000000002');
+select pg_temp.expect((select status from khatmas where id = 'c0000000-0000-0000-0000-000000000002') = 'cancelled',
+  'a personal khatma can be cancelled');
+reset role;
+
 \echo ALL SCHEMA TESTS PASSED

@@ -625,5 +625,16 @@
   "personalOneDay": "يوم واحد",
   "completedTitleBaqarah": "تمّت ختمة سورة البقرة بحمد الله",
   "baqarahDuaTitle": "دعاء بعد القراءة",
-  "khatmaScopeBaqarahTag": "سورة البقرة"
+  "khatmaScopeBaqarahTag": "سورة البقرة",
+  "cancelKhatma": "الغي الختمة",
+  "cancelKhatmaConfirm": "تلغي ختمة «{title}» عند كل المشاركين؟\n\nالختمة هتختفي من عند الكل، ومحدش هيقدر يحجز أو يقرأ فيها تاني. مش هينفع ترجعها.",
+  "cancelPersonalConfirm": "تلغي ختمتك الشخصية؟\n\nمش هينفع ترجعها، وتقدر تبدأ ختمة جديدة بعدها.",
+  "cancelKhatmaYes": "أيوه، الغيها",
+  "cancelKhatmaNo": "لأ، سيبها",
+  "cancelKhatmaDone": "الختمة اتلغت",
+  "@cancelKhatmaConfirm": {"placeholders": {"title": {"type": "String"}}},
+  "adhkarProgress": "قلته {said} من {count}",
+  "adhkarUndoOne": "ارجع مرة",
+  "adhkarNotDone": "لم يتم",
+  "@adhkarProgress": {"placeholders": {"said": {"type": "String"}, "count": {"type": "String"}}}
 }

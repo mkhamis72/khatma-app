@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
+import '../../core/utils/confirm.dart';
 import '../../domain/khatma/daily_plan.dart';
 import '../../domain/khatma/khatma.dart';
 import '../../domain/khatma/khatma_scope.dart';
@@ -84,6 +85,22 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
     );
   });
 
+  Future<void> _cancel(KhatmaDetails d) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await confirm(
+      context,
+      l10n.cancelPersonalConfirm,
+      yes: l10n.cancelKhatmaYes,
+      no: l10n.cancelKhatmaNo,
+    );
+    if (!ok) return;
+    await _run(() => widget.services.khatmas.cancel(d.khatma.id));
+    if (_details == null) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.cancelKhatmaDone)));
+    }
+  }
+
   Future<void> _markRead(
     KhatmaDetails d,
     ({int first, int last}) portion,
@@ -142,7 +159,21 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
     final l10n = AppLocalizations.of(context);
     final d = _details;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.personalTitle)),
+      appBar: AppBar(
+        title: Text(l10n.personalTitle),
+        actions: [
+          if (d != null)
+            PopupMenuButton<String>(
+              tooltip: l10n.khatmaMore,
+              icon: const Icon(Icons.more_vert_rounded, size: 30),
+              enabled: !_busy,
+              onSelected: (_) => _cancel(d),
+              itemBuilder: (_) => [
+                PopupMenuItem(value: 'cancel', child: Text(l10n.cancelKhatma)),
+              ],
+            ),
+        ],
+      ),
       body: SafeArea(
         child: _loading
             ? const Center(child: CircularProgressIndicator())
