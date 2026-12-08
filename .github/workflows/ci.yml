@@ -85,6 +85,14 @@ jobs:
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
           PROPS
+          # Phones refuse APKs whose certificate has a country longer than
+          # two letters (C=Egypt instead of C=EG): "App not installed".
+          owner=$(keytool -list -v -keystore android/app/release.jks \
+            -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" | grep -m1 '^Owner:')
+          if echo "$owner" | grep -qE '(: |, )C=[^,]{3,}'; then
+            echo "::error::The upload key's country must be a 2-letter code like EG ($owner). Make a new key as in docs/google-play-setup.md."
+            exit 1
+          fi
 
       - name: Build APK
         run: |
