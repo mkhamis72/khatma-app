@@ -4,6 +4,7 @@ import 'package:khatma/data/khatma_repository.dart';
 import 'package:khatma/domain/khatma/claims.dart';
 import 'package:khatma/domain/khatma/division_unit.dart';
 import 'package:khatma/domain/khatma/khatma.dart';
+import 'package:khatma/domain/khatma/khatma_scope.dart';
 import 'package:khatma/domain/khatma/quarter_range.dart';
 
 /// In-memory stand-in for the backend, following the same rules.
@@ -51,10 +52,12 @@ class FakeKhatmaRepository implements KhatmaRepository {
   Future<String> createPersonal({
     required String title,
     required int days,
+    KhatmaScope scope = KhatmaScope.quran,
   }) async {
     final id = await create(
       KhatmaDraft(
         title: title,
+        scope: scope,
         unit: DivisionUnit.quarter,
         endsAt: DateTime(
           personalCreatedAt.year,
@@ -77,9 +80,14 @@ class FakeKhatmaRepository implements KhatmaRepository {
       inviteCode: 'SOLO01',
       isActive: true,
       kind: KhatmaKind.individual,
+      scope: scope,
       createdAt: personalCreatedAt,
     );
-    await claim(khatmas[id]!, members[id]!.single.id, QuarterRange(1, 240));
+    await claim(
+      khatmas[id]!,
+      members[id]!.single.id,
+      QuarterRange(1, scope.quarterCount),
+    );
     return id;
   }
 
@@ -100,6 +108,7 @@ class FakeKhatmaRepository implements KhatmaRepository {
       dedicationType: d.dedicationType,
       dedicationName: d.dedicationName,
       dedicationDua: d.dedicationDua,
+      scope: d.scope,
     );
     members[id] = [
       Member(
@@ -167,7 +176,10 @@ class FakeKhatmaRepository implements KhatmaRepository {
   @override
   Future<void> claim(Khatma khatma, String memberId, QuarterRange range) async {
     final existing = claims[khatma.id]!.map((c) => c.range);
-    if (validateClaim(range, khatma.unit, existing) != null) throw ShareTaken();
+    if (validateClaim(range, khatma.unit, existing, scope: khatma.scope) !=
+        null) {
+      throw ShareTaken();
+    }
     claims[khatma.id]!.add(
       Claim(id: _id('c'), memberId: memberId, range: range, readQuarters: {}),
     );
@@ -224,7 +236,8 @@ class FakeKhatmaRepository implements KhatmaRepository {
     );
     final kid = _khatmaOfClaim(claimId);
     final total = claims[kid]!.fold(0, (n, c) => n + c.readQuarters.length);
-    if (total == 240 && khatmas[kid]!.recurrence == Recurrence.once) {
+    if (total == khatmas[kid]!.scope.quarterCount &&
+        khatmas[kid]!.recurrence == Recurrence.once) {
       completeOnce(kid);
     }
   }
@@ -242,6 +255,7 @@ class FakeKhatmaRepository implements KhatmaRepository {
     isActive: !(completed ?? k.isCompleted),
     isCompleted: completed ?? k.isCompleted,
     kind: k.kind,
+    scope: k.scope,
     createdAt: k.createdAt,
     dedicationType: k.dedicationType,
     dedicationName: k.dedicationName,

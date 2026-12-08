@@ -413,4 +413,50 @@ select pg_temp.expect(
   (select user_id is null and display_name = 'دينا' from khatma_members where id = :'dina_member'),
   'what was read stays listed by name');
 
+-- Surat Al-Baqarah khatmas: quarters 1..20, the third juz cut short.
+set role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+insert into khatmas (id, title, division_unit, scope, ends_at, invite_code)
+values ('b0000000-0000-0000-0000-000000000001', 'ختمة البقرة', 'juz', 'baqarah',
+        now() + interval '7 days', 'BAQ001');
+select id as baq_member from khatma_members
+where khatma_id = 'b0000000-0000-0000-0000-000000000001' and user_id = auth.uid() \gset
+select pg_temp.expect_error(format(
+  'insert into claims (khatma_id, round, member_id, first_quarter, last_quarter) values (%L, 1, %L, 17, 24)',
+  'b0000000-0000-0000-0000-000000000001', :'baq_member'), 'a share past the end of Al-Baqarah');
+select pg_temp.expect_error(format(
+  'insert into claims (khatma_id, round, member_id, first_quarter, last_quarter) values (%L, 1, %L, 1, 12)',
+  'b0000000-0000-0000-0000-000000000001', :'baq_member'), 'a share must still end on a juz');
+insert into claims (khatma_id, round, member_id, first_quarter, last_quarter)
+values ('b0000000-0000-0000-0000-000000000001', 1, :'baq_member', 1, 16),
+       ('b0000000-0000-0000-0000-000000000001', 1, :'baq_member', 17, 20);
+insert into reading_log (claim_id, quarter)
+select c.id, q from claims c, generate_series(c.first_quarter, c.last_quarter) q
+where c.khatma_id = 'b0000000-0000-0000-0000-000000000001' and q < 20;
+select pg_temp.expect((select status from khatmas where id = 'b0000000-0000-0000-0000-000000000001') = 'active',
+  'Al-Baqarah is not done with a quarter left');
+insert into reading_log (claim_id, quarter)
+select c.id, 20 from claims c
+where c.khatma_id = 'b0000000-0000-0000-0000-000000000001' and c.last_quarter = 20;
+select pg_temp.expect((select status from khatmas where id = 'b0000000-0000-0000-0000-000000000001') = 'completed',
+  'Al-Baqarah completes after its 20 quarters');
+
+-- Reopening keeps a fully read short last juz.
+insert into khatmas (id, title, division_unit, scope, ends_at, invite_code)
+values ('b0000000-0000-0000-0000-000000000002', 'البقرة ٢', 'juz', 'baqarah',
+        now() + interval '7 days', 'BAQ002');
+select id as baq_member2 from khatma_members
+where khatma_id = 'b0000000-0000-0000-0000-000000000002' and user_id = auth.uid() \gset
+insert into claims (khatma_id, round, member_id, first_quarter, last_quarter)
+values ('b0000000-0000-0000-0000-000000000002', 1, :'baq_member2', 9, 20);
+insert into reading_log (claim_id, quarter)
+select c.id, q from claims c, generate_series(17, 20) q
+where c.khatma_id = 'b0000000-0000-0000-0000-000000000002';
+select reopen_claim((select id from claims where khatma_id = 'b0000000-0000-0000-0000-000000000002'));
+select pg_temp.expect(
+  (select string_agg(first_quarter || '-' || last_quarter, ',') from claims
+   where khatma_id = 'b0000000-0000-0000-0000-000000000002') = '17-20',
+  'the read short juz stays, the unread juz is freed');
+reset role;
+
 \echo ALL SCHEMA TESTS PASSED

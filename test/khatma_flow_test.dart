@@ -52,11 +52,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('في ميزان حسنات الحاج محمود'), findsOneWidget);
 
-    await tester.scrollUntilVisible(
-      find.text('ابدأ الختمة'),
-      300,
-      scrollable: find.byType(Scrollable).first,
-    );
+    // Drag from the page margin so the drag doesn't land in a text field.
+    for (
+      var i = 0;
+      i < 20 && find.text('ابدأ الختمة').evaluate().isEmpty;
+      i++
+    ) {
+      await tester.dragFrom(const Offset(8, 600), const Offset(0, -300));
+      await tester.pumpAndSettle();
+    }
+    await tester.ensureVisible(find.text('ابدأ الختمة'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('ابدأ الختمة'));
     await tester.pumpAndSettle();
 

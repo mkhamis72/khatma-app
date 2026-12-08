@@ -299,5 +299,13 @@
   "adhkarDelete": "Delete dhikr",
   "adhkarDeleteConfirm": "Delete this dhikr?",
   "adhkarMineEmpty": "No adhkar of your own yet. Tap “Add a dhikr” to add any dhikr you like to say every day.",
-  "adhkarSource": "Source: Hisn al-Muslim"
+  "adhkarSource": "Source: Hisn al-Muslim",
+  "scopeQuestion": "What will you read?",
+  "scopeQuran": "The whole Quran",
+  "scopeBaqarah": "Surat Al-Baqarah",
+  "baqarahDefaultTitle": "Al-Baqarah khatma",
+  "personalOneDay": "One day",
+  "completedTitleBaqarah": "Al-Baqarah completed, praise be to God",
+  "baqarahDuaTitle": "Dua after reading",
+  "khatmaScopeBaqarahTag": "Surat Al-Baqarah"
 }

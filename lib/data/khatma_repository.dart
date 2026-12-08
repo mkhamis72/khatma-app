@@ -1,4 +1,5 @@
 import '../domain/khatma/khatma.dart';
+import '../domain/khatma/khatma_scope.dart';
 import '../domain/khatma/quarter_range.dart';
 
 class InviteNotFound implements Exception {}
@@ -16,7 +17,11 @@ abstract class KhatmaRepository {
 
   /// Starts a personal khatma over [days] days, with the whole Quran as the
   /// user's own share.
-  Future<String> createPersonal({required String title, required int days});
+  Future<String> createPersonal({
+    required String title,
+    required int days,
+    KhatmaScope scope = KhatmaScope.quran,
+  });
 
   Future<String> create(KhatmaDraft draft);
 
