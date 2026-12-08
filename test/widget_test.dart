@@ -58,6 +58,8 @@ void main() {
     await tester.tap(find.text('الإعدادات'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('الوضع الليلي'));
+    await tester.ensureVisible(find.text('الأكبر'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('الأكبر'));
     await tester.pumpAndSettle();
 

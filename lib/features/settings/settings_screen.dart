@@ -3,12 +3,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/backend/backend_config.dart';
+import '../../core/prayer/prayer_alerts.dart';
 import '../../core/push/push_service.dart';
 import '../../core/reminders/reminder_service.dart';
 import '../../core/settings/app_settings.dart';
 import '../../core/utils/confirm.dart';
 import '../../data/auth_service.dart';
 import '../../l10n/app_localizations.dart';
+import '../prayer/prayer_settings_tiles.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
@@ -17,6 +19,7 @@ class SettingsScreen extends StatelessWidget {
     required this.auth,
     this.reminders = const NoReminders(),
     this.push,
+    this.prayerAlerts = const NoPrayerAlerts(),
     this.openUrl = _launch,
   });
 
@@ -24,6 +27,7 @@ class SettingsScreen extends StatelessWidget {
   final AuthService auth;
   final ReminderService reminders;
   final PushService? push;
+  final PrayerAlerts prayerAlerts;
 
   /// Opens a web page (replaced in tests).
   final Future<void> Function(Uri url) openUrl;
@@ -230,6 +234,8 @@ class SettingsScreen extends StatelessWidget {
                   onTap: () => _pickReminderTime(context, m),
                 ),
             ],
+            const Divider(),
+            PrayerSettingsTiles(settings: settings, alerts: prayerAlerts),
             const Divider(),
             SwitchListTile(
               secondary: const Icon(Icons.dark_mode_rounded, size: 32),

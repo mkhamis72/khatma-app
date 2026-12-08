@@ -9,6 +9,7 @@ import '../../core/location/countries.dart';
 import '../../core/location/place.dart';
 import '../../core/utils/arabic_numbers.dart';
 import '../../l10n/app_localizations.dart';
+import '../place/place_buttons.dart';
 
 /// Points the way to the Kaaba: a dial that turns with the phone, from the
 /// phone's location or a picked country.
@@ -24,8 +25,6 @@ class QiblaScreen extends StatefulWidget {
 class _QiblaScreenState extends State<QiblaScreen> {
   AppServices get services => widget.services;
 
-  bool _locating = false;
-  bool _locationFailed = false;
   StreamSubscription<double>? _compass;
   double? _heading;
   bool _noCompass = false;
@@ -35,7 +34,6 @@ class _QiblaScreenState extends State<QiblaScreen> {
   @override
   void initState() {
     super.initState();
-    if (services.settings.place == null) _findMe();
     _compass = services.compass.headings().listen(
       (h) {
         _compassTimeout?.cancel();
@@ -59,55 +57,9 @@ class _QiblaScreenState extends State<QiblaScreen> {
     super.dispose();
   }
 
-  Future<void> _findMe() async {
-    setState(() {
-      _locating = true;
-      _locationFailed = false;
-    });
-    final pos = await services.location.current();
-    if (!mounted) return;
-    setState(() => _locating = false);
-    if (pos == null) {
-      setState(() => _locationFailed = true);
-      return;
-    }
-    final (lat, lng) = pos;
-    final zone = await services.location.timeZone();
-    if (!mounted) return;
-    services.settings.place = Place(
-      latitude: lat,
-      longitude: lng,
-      countryCode: countryFor(
-        countries,
-        timeZoneCountries,
-        lat,
-        lng,
-        zone,
-      ).code,
-      fromDevice: true,
-    );
-  }
-
-  Future<void> _pickCountry() async {
-    final country = await showModalBottomSheet<Country>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const CountryPicker(),
-    );
-    if (country == null) return;
-    services.settings.place = Place(
-      latitude: country.latitude,
-      longitude: country.longitude,
-      countryCode: country.code,
-      fromDevice: false,
-    );
-    setState(() => _locationFailed = false);
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.qiblaTitle)),
       body: SafeArea(
@@ -119,40 +71,10 @@ class _QiblaScreenState extends State<QiblaScreen> {
               padding: const EdgeInsets.fromLTRB(20, 16, 20, 32),
               children: [
                 if (place != null) ..._compassView(context, place),
-                if (_locating)
-                  Padding(
-                    padding: const EdgeInsets.all(24),
-                    child: Column(
-                      children: [
-                        const CircularProgressIndicator(),
-                        const SizedBox(height: 12),
-                        Text(
-                          l10n.qiblaLocating,
-                          style: theme.textTheme.titleMedium,
-                        ),
-                      ],
-                    ),
-                  ),
-                if (_locationFailed && place == null)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    child: Text(
-                      l10n.qiblaNoLocation,
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.titleMedium,
-                    ),
-                  ),
-                const SizedBox(height: 16),
-                FilledButton.icon(
-                  onPressed: _locating ? null : _findMe,
-                  icon: const Icon(Icons.my_location_rounded),
-                  label: Text(l10n.qiblaFindMe),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: _pickCountry,
-                  icon: const Icon(Icons.public_rounded),
-                  label: Text(l10n.qiblaPickCountry),
+                PlaceButtons(
+                  key: const ValueKey('placeButtons'),
+                  services: services,
+                  locateAtStart: place == null,
                 ),
               ],
             );
