@@ -307,5 +307,14 @@
   "personalOneDay": "One day",
   "completedTitleBaqarah": "Al-Baqarah completed, praise be to God",
   "baqarahDuaTitle": "Dua after reading",
-  "khatmaScopeBaqarahTag": "Surat Al-Baqarah"
+  "khatmaScopeBaqarahTag": "Surat Al-Baqarah",
+  "cancelKhatma": "Cancel khatma",
+  "cancelKhatmaConfirm": "Cancel “{title}” for everyone?\n\nIt disappears for all members and nobody can claim or read in it any more. This can't be undone.",
+  "cancelPersonalConfirm": "Cancel your personal khatma?\n\nThis can't be undone; you can start a new one afterwards.",
+  "cancelKhatmaYes": "Yes, cancel it",
+  "cancelKhatmaNo": "No, keep it",
+  "cancelKhatmaDone": "The khatma was cancelled",
+  "adhkarProgress": "Said {said} of {count}",
+  "adhkarUndoOne": "Undo one",
+  "adhkarNotDone": "Not done"
 }

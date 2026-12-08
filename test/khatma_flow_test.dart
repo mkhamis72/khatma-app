@@ -222,7 +222,45 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byTooltip('خيارات أكتر'), findsNothing);
+    await tester.tap(find.byTooltip('خيارات أكتر'));
+    await tester.pumpAndSettle();
+    expect(find.text('اخرج من الختمة'), findsNothing);
+    expect(find.text('الغي الختمة'), findsOneWidget);
+  });
+
+  testWidgets('the owner cancels a group khatma', (tester) async {
+    await repo.create(
+      KhatmaDraft(
+        title: 'ختمة تتلغي',
+        unit: DivisionUnit.juz,
+        endsAt: DateTime(2030),
+      ),
+    );
+    await pumpApp(tester);
+    await tester.tap(find.text('ختمة جماعية'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ختمة تتلغي'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('خيارات أكتر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الغي الختمة'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('عند كل المشاركين'), findsOneWidget);
+    // Saying no keeps it.
+    await tester.tap(find.text('لأ، سيبها'));
+    await tester.pumpAndSettle();
+    expect(repo.khatmas, hasLength(1));
+
+    await tester.tap(find.byTooltip('خيارات أكتر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الغي الختمة'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('أيوه، الغيها'));
+    await tester.pumpAndSettle();
+    expect(find.text('الختمة اتلغت'), findsOneWidget);
+    expect(find.text('ختمة تتلغي'), findsNothing); // gone from the list
+    expect(repo.khatmas, isEmpty);
   });
 
   testWidgets('a waiting join request can be cancelled', (tester) async {
@@ -378,6 +416,35 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('ورد النهارده · اليوم ٢'), findsOneWidget);
     expect(find.text('اتقرأ ٨ من ٢٤٠ ربع'), findsOneWidget);
+  });
+
+  testWidgets('personal khatma can be cancelled and started again', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => PersonalKhatmaScreen(
+          services: services,
+          clock: () => DateTime(2026, 12, 3, 10),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('خيارات أكتر'), findsNothing);
+    await tester.tap(find.text('٣٠ يوم'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('خيارات أكتر'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('الغي الختمة'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تلغي ختمتك الشخصية'), findsOneWidget);
+    await tester.tap(find.text('أيوه، الغيها'));
+    await tester.pumpAndSettle();
+    expect(find.text('الختمة اتلغت'), findsOneWidget);
+    expect(find.text('٣٠ يوم'), findsOneWidget); // can start a new one
   });
 
   testWidgets('personal khatma: a 240-day plan reads a quarter a day', (

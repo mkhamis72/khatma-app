@@ -41,6 +41,13 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     }
   }
 
+  void _undo(String key) {
+    final said = _said[key] ?? 0;
+    if (said <= 0) return;
+    HapticFeedback.selectionClick();
+    setState(() => _said[key] = said - 1);
+  }
+
   void _reset(String prefix) =>
       setState(() => _said.removeWhere((k, _) => k.startsWith(prefix)));
 
@@ -76,10 +83,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     final result = await Navigator.push<DhikrEditResult>(
       context,
       MaterialPageRoute(
-        builder: (_) => DhikrEditScreen(
-          initial: dhikr,
-          alerts: services.adhkarAlerts,
-        ),
+        builder: (_) =>
+            DhikrEditScreen(initial: dhikr, alerts: services.adhkarAlerts),
       ),
     );
     if (result == null) return;
@@ -131,8 +136,12 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     );
   }
 
-  EdgeInsets _padding(BuildContext context) =>
-      EdgeInsets.fromLTRB(12, 12, 12, 32 + MediaQuery.paddingOf(context).bottom);
+  EdgeInsets _padding(BuildContext context) => EdgeInsets.fromLTRB(
+    12,
+    12,
+    12,
+    32 + MediaQuery.paddingOf(context).bottom,
+  );
 
   Widget _list(BuildContext context, {required bool evening}) {
     final l10n = AppLocalizations.of(context);
@@ -162,8 +171,10 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
                 ? null
                 : Text(
                     l10n.adhkarRemindAt(
-                      TimeOfDay(hour: at ~/ 60, minute: at % 60)
-                          .format(context),
+                      TimeOfDay(
+                        hour: at ~/ 60,
+                        minute: at % 60,
+                      ).format(context),
                     ),
                   ),
             value: at != null,
@@ -191,6 +202,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             evening: evening,
             said: _said['$prefix${d.id}'] ?? 0,
             onTap: () => _tap('$prefix${d.id}', d.count),
+            onUndo: () => _undo('$prefix${d.id}'),
           ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -238,6 +250,7 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             evening: false,
             said: _said['c:${d.id}'] ?? 0,
             onTap: () => _tap('c:${d.id}', d.count),
+            onUndo: () => _undo('c:${d.id}'),
             note: switch (d.slot) {
               DhikrSlot.evening => l10n.adhkarWhenEvening,
               DhikrSlot.custom when d.minutes != null => l10n.adhkarRemindAt(
@@ -263,7 +276,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
   }
 }
 
-/// One dhikr with its counter; tapping it counts one saying.
+/// One dhikr with its counter; tapping it counts one saying, and the undo
+/// button takes one back (for a tap by mistake).
 class DhikrCard extends StatelessWidget {
   const DhikrCard({
     super.key,
@@ -271,6 +285,7 @@ class DhikrCard extends StatelessWidget {
     required this.evening,
     required this.said,
     required this.onTap,
+    required this.onUndo,
     this.note,
     this.onEdit,
   });
@@ -279,6 +294,7 @@ class DhikrCard extends StatelessWidget {
   final bool evening;
   final int said;
   final VoidCallback onTap;
+  final VoidCallback onUndo;
   final String? note;
   final VoidCallback? onEdit;
 
@@ -289,74 +305,106 @@ class DhikrCard extends StatelessWidget {
     final left = dhikr.count - said;
     final done = left <= 0;
     final text = dhikr.textFor(evening: evening);
-    return Opacity(
-      opacity: done ? 0.55 : 1,
-      child: Card(
-        margin: const EdgeInsets.symmetric(vertical: 6),
-        child: InkWell(
-          borderRadius: BorderRadius.circular(12),
-          onTap: done ? null : onTap,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  text,
-                  style: dhikr.quran
-                      ? const TextStyle(
-                          fontFamily: 'UthmanicHafs',
-                          fontSize: 26,
-                          height: 1.9,
-                        )
-                      : theme.textTheme.titleLarge?.copyWith(height: 1.9),
-                ),
-                if (dhikr.source != null) ...[
-                  const SizedBox(height: 8),
-                  Text(dhikr.source!, style: theme.textTheme.bodyMedium),
-                ],
-                if (note != null) ...[
-                  const SizedBox(height: 8),
-                  Text(note!, style: theme.textTheme.bodyMedium),
-                ],
-                const SizedBox(height: 8),
-                Row(
+    final dim = done ? 0.55 : 1.0;
+    return Card(
+      margin: const EdgeInsets.symmetric(vertical: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: done ? null : onTap,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Opacity(
+                opacity: dim,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
-                      l10n.adhkarRepeat(arabicNumber(dhikr.count)),
-                      style: theme.textTheme.titleMedium,
+                      text,
+                      style: dhikr.quran
+                          ? const TextStyle(
+                              fontFamily: 'UthmanicHafs',
+                              fontSize: 26,
+                              height: 1.9,
+                            )
+                          : theme.textTheme.titleLarge?.copyWith(height: 1.9),
                     ),
-                    if (onEdit != null)
-                      IconButton(
-                        tooltip: l10n.adhkarEdit,
-                        onPressed: onEdit,
-                        icon: const Icon(Icons.edit_rounded),
-                      ),
-                    const Spacer(),
-                    if (done)
-                      Text(
-                        l10n.adhkarDone,
-                        style: theme.textTheme.titleLarge?.copyWith(
-                          color: Colors.green.shade700,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      )
-                    else
-                      CircleAvatar(
-                        radius: 26,
-                        backgroundColor: theme.colorScheme.primary,
-                        child: Text(
-                          arabicNumber(left),
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            color: theme.colorScheme.onPrimary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
+                    if (dhikr.source != null) ...[
+                      const SizedBox(height: 8),
+                      Text(dhikr.source!, style: theme.textTheme.bodyMedium),
+                    ],
+                    if (note != null) ...[
+                      const SizedBox(height: 8),
+                      Text(note!, style: theme.textTheme.bodyMedium),
+                    ],
                   ],
                 ),
+              ),
+              if (dhikr.count > 1) ...[
+                const SizedBox(height: 10),
+                LinearProgressIndicator(
+                  value: said.clamp(0, dhikr.count) / dhikr.count,
+                  minHeight: 8,
+                  borderRadius: BorderRadius.circular(4),
+                  color: done ? Colors.green.shade700 : null,
+                ),
               ],
-            ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      dhikr.count > 1 && said > 0
+                          ? l10n.adhkarProgress(
+                              arabicNumber(said.clamp(0, dhikr.count)),
+                              arabicNumber(dhikr.count),
+                            )
+                          : l10n.adhkarRepeat(arabicNumber(dhikr.count)),
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
+                  if (onEdit != null)
+                    IconButton(
+                      tooltip: l10n.adhkarEdit,
+                      onPressed: onEdit,
+                      icon: const Icon(Icons.edit_rounded),
+                    ),
+                  if (said > 0)
+                    TextButton.icon(
+                      onPressed: onUndo,
+                      icon: const Icon(Icons.undo_rounded),
+                      label: Text(
+                        done && dhikr.count == 1
+                            ? l10n.adhkarNotDone
+                            : l10n.adhkarUndoOne,
+                      ),
+                    ),
+                  const SizedBox(width: 4),
+                  if (done)
+                    Text(
+                      l10n.adhkarDone,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        color: Colors.green.shade700,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    )
+                  else
+                    CircleAvatar(
+                      radius: 26,
+                      backgroundColor: theme.colorScheme.primary,
+                      child: Text(
+                        arabicNumber(left),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          color: theme.colorScheme.onPrimary,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

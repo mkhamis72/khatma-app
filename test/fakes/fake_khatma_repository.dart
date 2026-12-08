@@ -343,4 +343,12 @@ class FakeKhatmaRepository implements KhatmaRepository {
   Future<void> leave(String khatmaId) => removeMember(
     members[khatmaId]!.firstWhere((m) => m.userId == myUserId).id,
   );
+
+  @override
+  Future<void> cancel(String khatmaId) async {
+    khatmas.remove(khatmaId);
+    members.remove(khatmaId);
+    claims.remove(khatmaId);
+    rounds.remove(khatmaId);
+  }
 }

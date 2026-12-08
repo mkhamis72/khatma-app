@@ -67,4 +67,8 @@ abstract class KhatmaRepository {
   /// Leaves the khatma, or withdraws a join request that is still waiting.
   /// Same rules as [removeMember]. The owner can't leave.
   Future<void> leave(String khatmaId);
+
+  /// Cancels the khatma for everyone (owner only). It stops being listed
+  /// and nothing more can be claimed or read in it.
+  Future<void> cancel(String khatmaId);
 }

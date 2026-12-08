@@ -83,6 +83,7 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
         .select('status, khatmas!inner(*)')
         .eq('user_id', _me)
         .eq('khatmas.kind', 'group')
+        .neq('khatmas.status', 'cancelled')
         .order('created_at', ascending: false);
     final khatmas = [
       for (final r in rows)
@@ -427,4 +428,8 @@ class SupabaseKhatmaRepository implements KhatmaRepository {
         .single();
     await removeMember(row['id'] as String);
   }
+
+  @override
+  Future<void> cancel(String khatmaId) =>
+      _client.rpc<void>('cancel_khatma', params: {'khatma': khatmaId});
 }
