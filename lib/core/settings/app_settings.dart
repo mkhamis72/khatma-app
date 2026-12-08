@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../adhkar/dhikr.dart';
+import '../duas/dua.dart';
 import '../location/place.dart';
 
 /// Text sizes offered to the user. Starts larger than the system default
@@ -172,6 +173,28 @@ class AppSettings extends ChangeNotifier {
   set customAdhkar(List<CustomDhikr> value) {
     _prefs.setString(
       'customAdhkar',
+      jsonEncode([for (final d in value) d.toJson()]),
+    );
+    notifyListeners();
+  }
+
+  /// Duas the user added, in the order added.
+  List<CustomDua> get customDuas {
+    final raw = _prefs.getString('customDuas');
+    if (raw == null) return const [];
+    try {
+      return [
+        for (final j in jsonDecode(raw) as List)
+          CustomDua.fromJson(j as Map<String, Object?>),
+      ];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  set customDuas(List<CustomDua> value) {
+    _prefs.setString(
+      'customDuas',
       jsonEncode([for (final d in value) d.toJson()]),
     );
     notifyListeners();
