@@ -14,10 +14,10 @@ https://adoptium.net/temurin/releases/?version=21 ، اختار Windows و .msi�
 **ب) اعمل المفتاح:** افتح **PowerShell** (من قائمة Start)، واكتب:
 ```powershell
 cd $HOME\Documents
-keytool -genkeypair -v -keystore khatma-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+keytool -genkeypair -v -keystore khatma-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload -dname "CN=Khatma, O=Khatma, L=Alexandria, C=EG"
 ```
 - هيطلب **كلمة سر**. اختار واحدة قوية واكتبها مرتين، واحفظها عندك.
-- هيسأل عن الاسم والبلد وغيرهم. اكتب اسمك، وفي آخر سؤال (البلد) اكتب `EG`، وبعدين `yes`.
+- البلد لازم تكون حرفين بس (`C=EG`). لو اتكتبت `Egypt` الموبايل بيرفض يثبّت التطبيق ويقول "App not installed".
 - لو سألك على كلمة سر للـ key، اضغط Enter عشان تبقى نفس كلمة السر.
 
 الملف `khatma-upload.jks` هيكون في Documents. **خد منه نسخة** على Google Drive أو فلاشة. **ما تبعتهوش لحد، ولا ليا.**
