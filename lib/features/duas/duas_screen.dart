@@ -26,6 +26,7 @@ const _icons = <String, IconData>{
   'daily': Icons.chat_bubble_rounded,
   'istikhara': Icons.alt_route_rounded,
   'quran': Icons.menu_book_rounded,
+  'sunnah': Icons.auto_awesome_rounded,
 };
 
 /// Authentic duas for the day's occasions, grouped by occasion.
@@ -187,7 +188,9 @@ class _DuaCard extends StatelessWidget {
             Row(
               children: [
                 Expanded(
-                  child: Text(dua.source, style: theme.textTheme.bodyMedium),
+                  child: dua.source.isEmpty
+                      ? const SizedBox.shrink()
+                      : Text(dua.source, style: theme.textTheme.bodyMedium),
                 ),
                 if (dua.count > 1)
                   Chip(label: Text(l10n.duaTimes(arabicNumber(dua.count)))),

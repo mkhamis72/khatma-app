@@ -84,7 +84,7 @@ void main() {
       expect(c.duas, isNotEmpty, reason: c.id);
       for (final d in c.duas) {
         expect(d.text.trim(), isNotEmpty);
-        expect(d.source.trim(), isNotEmpty);
+        if (c.id != 'sunnah') expect(d.source.trim(), isNotEmpty);
         expect(d.count, greaterThan(0));
       }
     }
@@ -94,6 +94,9 @@ void main() {
     expect(quran.duas.every((d) => d.quran), isTrue);
     expect(quran.duas.first.text, endsWith('۝١٢٧'));
     expect(quran.duas.first.source, '(البقرة ١٢٧)');
+    // Mohamed's Sunnah list, without the ones already in the app.
+    final sunnah = builtInDuas.firstWhere((c) => c.id == 'sunnah');
+    expect(sunnah.duas, hasLength(49));
     // Only the deceased have a woman's wording.
     expect(builtInDuas.where((c) => c.hasFemaleForms).map((c) => c.id), [
       'deceased',

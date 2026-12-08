@@ -255,6 +255,47 @@ cats = [
 ]
 
 
+# Duas from the Sunnah, as Mohamed listed them (tool/data/sunnah_duas.txt),
+# minus any already in the app (here or in the adhkar).
+def norm(t):
+    t = re.sub('[إأآٱ]', 'ا', t).replace('ة', 'ه').replace('ى', 'ي')
+    return ''.join(c for c in t if 'ء' <= c <= 'ي')
+
+
+def tidy(t):
+    t = t.strip().rstrip('.').strip()
+    t = re.sub(r'\s+([،؛.])', r'\1', t)
+    t = re.sub(r'([،؛.])(?=\S)', r'\1 ', t)
+    t = re.sub(r'\s{2,}', ' ', t)
+    fixes = {'عُفُوٌّ': 'عَفُوٌّ', 'اسْتَغِيثُ': 'أَسْتَغِيثُ', 'وَمَاأَسْرَفْتُ': 'وَمَا أَسْرَفْتُ',
+             'القرآن': 'الْقُرْآنَ', 'الْآخر': 'الْآخِرُ'}
+    for a, b in fixes.items():
+        t = t.replace(a, b)
+    return t + '.'
+
+
+import difflib
+existing = [d['text'] for _, _, ds in cats for d in ds]
+existing += re.findall(r"text: '([^']*)'", open('lib/core/adhkar/hisn_adhkar.dart').read())
+existing_n = [norm(x) for x in existing]
+sunnah = []
+skipped = []
+for n, body in re.findall(r'^\((\d+)\) \((.*)\)\s*\.?\s*$', open('tool/data/sunnah_duas.txt').read(), re.M):
+    t = tidy(body)
+    k = norm(t)
+    dup = next((e for e in existing_n
+                if k in e or difflib.SequenceMatcher(None, k, e).ratio() > 0.85), None)
+    # 8 and 49 are the mosque dua and the adhkar's «اللهم عالم الغيب» in
+    # other wording.
+    if dup or int(n) in (8, 49):
+        skipped.append(int(n))
+        continue
+    sunnah.append(D(t, ''))
+cats.insert([c[0] for c in cats].index('quran') + 1,
+            ('sunnah', 'أدعية من السنة النبوية', sunnah))
+print('sunnah kept', len(sunnah), 'skipped as already in the app:', skipped)
+
+
 def q(s):
     assert "'" not in s and '\\' not in s, s
     return "'" + s.replace('$', '\\$').replace('\n', '\\n') + "'"
@@ -277,7 +318,8 @@ for cid, title, duas in cats:
             out.append(f'        note: {q(d["note"])},')
         if d['count'] != 1:
             out.append(f'        count: {d["count"]},')
-        out.append(f'        source: {q(d["source"])},')
+        if d['source']:
+            out.append(f'        source: {q(d["source"])},')
         if d['quran']:
             out.append('        quran: true,')
         out.append('      ),')
