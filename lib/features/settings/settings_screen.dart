@@ -1,8 +1,5 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'package:url_launcher/url_launcher.dart';
-
-import '../../core/backend/backend_config.dart';
 import '../../core/prayer/prayer_alerts.dart';
 import '../../core/push/push_service.dart';
 import '../../core/reminders/reminder_service.dart';
@@ -20,7 +17,6 @@ class SettingsScreen extends StatelessWidget {
     this.reminders = const NoReminders(),
     this.push,
     this.prayerAlerts = const NoPrayerAlerts(),
-    this.openUrl = _launch,
   });
 
   final AppSettings settings;
@@ -28,12 +24,6 @@ class SettingsScreen extends StatelessWidget {
   final ReminderService reminders;
   final PushService? push;
   final PrayerAlerts prayerAlerts;
-
-  /// Opens a web page (replaced in tests).
-  final Future<void> Function(Uri url) openUrl;
-
-  static Future<void> _launch(Uri url) =>
-      launchUrl(url, mode: LaunchMode.externalApplication);
 
   Future<void> _setReminder(BuildContext context, bool on) async {
     final messenger = ScaffoldMessenger.of(context);
@@ -280,34 +270,6 @@ class SettingsScreen extends StatelessWidget {
                   ),
                 ),
               ),
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.info_outline_rounded, size: 32),
-              title: Text(
-                l10n.settingsMushafSource,
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(l10n.settingsMushafSourceText),
-            ),
-            ListTile(
-              leading: const Icon(Icons.menu_book_rounded, size: 32),
-              title: Text(
-                l10n.settingsGuide,
-                style: theme.textTheme.titleMedium,
-              ),
-              subtitle: Text(l10n.settingsGuideHint),
-              trailing: const Icon(Icons.download_rounded),
-              onTap: () => openUrl(Uri.parse(BackendConfig.guideUrl)),
-            ),
-            ListTile(
-              leading: const Icon(Icons.privacy_tip_outlined, size: 32),
-              title: Text(
-                l10n.settingsPrivacy,
-                style: theme.textTheme.titleMedium,
-              ),
-              trailing: const Icon(Icons.open_in_new_rounded),
-              onTap: () => openUrl(Uri.parse(BackendConfig.privacyUrl)),
             ),
             if (auth.isSignedIn) ...[
               const Divider(),

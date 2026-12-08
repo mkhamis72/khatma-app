@@ -187,7 +187,7 @@
   "homeMushaf": "Mushaf",
   "homeMushafHint": "Continue where you stopped",
   "settingsMushafSource": "Mushaf source",
-  "settingsMushafSourceText": "Quran text and the Uthmanic Hafs font (v3.0) by the King Fahd Glorious Quran Printing Complex, Madinah, with the Madani page and line layout. Data compiled by quran.ws (CC BY 4.0). Adhan recordings from PrayTimes.org.",
+  "settingsMushafSourceText": "Quran text and the Uthmanic Hafs font (v3.0) by the King Fahd Glorious Quran Printing Complex, Madinah, with the Madani page and line layout. Data compiled by quran.ws (CC BY 4.0).",
   "settingsGuide": "User guide",
   "settingsGuideHint": "A PDF that explains everything in the app (Arabic)",
   "deleteAccount": "Delete my account",
@@ -333,5 +333,14 @@
   "duasOccasionHint": "e.g. for my mother, before an exam",
   "duasDelete": "Delete dua",
   "duasDeleteConfirm": "Delete this dua?",
-  "duasMineEmpty": "No duas yet. Tap “Add a dua” and write any dua you want to keep here."
+  "duasMineEmpty": "No duas yet. Tap “Add a dua” and write any dua you want to keep here.",
+  "homeAbout": "About",
+  "aboutTitle": "About",
+  "aboutSources": "Sources",
+  "aboutSourceAdhkar": "Adhkar and duas",
+  "aboutSourceAdhkarText": "Adhkar and duas from \"Hisn al-Muslim\" by Sa'id ibn Ali ibn Wahf al-Qahtani; Quranic duas are taken from the Mushaf text itself.",
+  "aboutSourcePrayer": "Prayer times and Qibla",
+  "aboutSourcePrayerText": "Prayer times and the Qibla direction are calculated on your phone from your location with the adhan_dart library (MIT licence). Adhan recordings from PrayTimes.org.",
+  "aboutSourceFonts": "Fonts",
+  "aboutSourceFontsText": "Uthmanic Hafs font by the King Fahd Complex, and Noto Naskh Arabic (SIL Open Font License)."
 }
