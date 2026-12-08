@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'core/location/compass.dart';
+import 'core/location/location_service.dart';
 import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
@@ -14,6 +16,8 @@ class AppServices {
     required this.khatmas,
     this.reminders = const NoReminders(),
     PushService? push,
+    this.location = const NoLocation(),
+    this.compass = const NoCompass(),
     String? inviteCode,
   }) : push = push ?? NoPush(),
        pendingInviteCode = ValueNotifier(inviteCode);
@@ -23,6 +27,8 @@ class AppServices {
   final KhatmaRepository khatmas;
   final ReminderService reminders;
   final PushService push;
+  final LocationService location;
+  final Compass compass;
 
   /// An invite code from the link the app was opened with (web), waiting
   /// to be shown once the user is signed in.
