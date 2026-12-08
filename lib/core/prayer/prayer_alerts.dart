@@ -6,8 +6,9 @@ import '../../l10n/app_localizations.dart';
 import '../settings/app_settings.dart';
 import 'prayer_times.dart';
 
-/// True once `android/app/src/main/res/raw/adhan.mp3` is in the app.
-const adhanSoundReady = false;
+/// The adhan sound is in `android/app/src/main/res/raw/adhan.mp3`
+/// (Abdul-Basit recording, via PrayTimes.org).
+const adhanSoundReady = true;
 
 /// Notifications at prayer times, set by the phone itself so they work
 /// without a connection.

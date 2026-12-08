@@ -232,6 +232,14 @@ void main() {
       expect(alerts.permissionAsks, 1);
       expect(settings.prayerAlerts, isTrue);
 
+      // The sound can be the adhan; the normal sound is the default.
+      expect(settings.prayerAdhan, isFalse);
+      await tester.ensureVisible(find.text('الأذان'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('الأذان'));
+      await tester.pumpAndSettle();
+      expect(settings.prayerAdhan, isTrue);
+
       alerts.allow = false;
       await tester.tap(toggle);
       await tester.pumpAndSettle();
