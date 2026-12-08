@@ -95,7 +95,7 @@ Country countryFor(
   if (zoned == null) return nearest;
   // Big countries put their capital far away (Los Angeles to Washington is
   // 3,700 km), so allow for that, but not for a zone left from a trip.
-  final dist = (Country c) => distanceKm(lat, lng, c.latitude, c.longitude);
+  double dist(Country c) => distanceKm(lat, lng, c.latitude, c.longitude);
   return dist(zoned) <= dist(nearest) * 1.5 + 1000 ? zoned : nearest;
 }
 
