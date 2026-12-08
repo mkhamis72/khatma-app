@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import 'core/location/compass.dart';
 import 'core/location/location_service.dart';
+import 'core/prayer/prayer_alerts.dart';
 import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
@@ -18,6 +19,7 @@ class AppServices {
     PushService? push,
     this.location = const NoLocation(),
     this.compass = const NoCompass(),
+    this.prayerAlerts = const NoPrayerAlerts(),
     String? inviteCode,
   }) : push = push ?? NoPush(),
        pendingInviteCode = ValueNotifier(inviteCode);
@@ -29,6 +31,7 @@ class AppServices {
   final PushService push;
   final LocationService location;
   final Compass compass;
+  final PrayerAlerts prayerAlerts;
 
   /// An invite code from the link the app was opened with (web), waiting
   /// to be shown once the user is signed in.

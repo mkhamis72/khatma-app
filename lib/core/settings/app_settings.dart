@@ -104,6 +104,36 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Prayer calculation method chosen by the user (an adhan_dart method
+  /// name); null follows the country.
+  String? get prayerMethod => _prefs.getString('prayerMethod');
+  set prayerMethod(String? value) {
+    if (value == prayerMethod) return;
+    if (value == null) {
+      _prefs.remove('prayerMethod');
+    } else {
+      _prefs.setString('prayerMethod', value);
+    }
+    notifyListeners();
+  }
+
+  /// A notification at each of the five prayers.
+  bool get prayerAlerts => _prefs.getBool('prayerAlerts') ?? false;
+  set prayerAlerts(bool value) {
+    if (value == prayerAlerts) return;
+    _prefs.setBool('prayerAlerts', value);
+    notifyListeners();
+  }
+
+  /// Sound of the prayer notification: '' for the phone's usual sound, or
+  /// one of the adhans (see `adhanSounds`).
+  String get prayerSound => _prefs.getString('prayerSound') ?? '';
+  set prayerSound(String value) {
+    if (value == prayerSound) return;
+    _prefs.setString('prayerSound', value);
+    notifyListeners();
+  }
+
   /// Last completed round of a khatma whose celebration this device showed.
   int seenRound(String khatmaId) => _prefs.getInt('seenRound:$khatmaId') ?? 0;
 

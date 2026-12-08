@@ -6,6 +6,7 @@ import 'app_services.dart';
 import 'core/backend/backend_config.dart';
 import 'core/location/compass.dart';
 import 'core/location/location_service.dart';
+import 'core/prayer/prayer_alerts.dart';
 import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
@@ -21,6 +22,11 @@ Future<void> main() async {
   if (settings.reminderMinutes case final m?) {
     reminders.scheduleDaily(m ~/ 60, m % 60).ignore();
   }
+  final PrayerAlerts prayerAlerts = reminders.supported
+      ? LocalPrayerAlerts()
+      : const NoPrayerAlerts();
+  // Sets the coming days' prayer alerts now and whenever settings change.
+  PrayerAlertScheduler(settings, prayerAlerts).start();
   await Supabase.initialize(
     url: BackendConfig.supabaseUrl,
     publishableKey: BackendConfig.supabaseAnonKey,
@@ -45,6 +51,7 @@ Future<void> main() async {
         push: push,
         location: DeviceLocationService(),
         compass: SensorCompass(),
+        prayerAlerts: prayerAlerts,
         // Web invite links look like https://…/khatma-app/?invite=ABC234
         inviteCode: inviteCodeFrom(Uri.base),
       ),
