@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app_services.dart';
 import '../../l10n/app_localizations.dart';
+import '../about/about_screen.dart';
 import '../adhkar/adhkar_screen.dart';
 import '../duas/duas_screen.dart';
 import '../khatma/join_khatma_screen.dart';
@@ -151,6 +152,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   prayerAlerts: services.prayerAlerts,
                 ),
               ),
+            ),
+            _HomeCard(
+              icon: Icons.info_outline_rounded,
+              title: l10n.homeAbout,
+              onTap: () => open(const AboutScreen()),
             ),
           ],
         ),

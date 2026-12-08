@@ -84,14 +84,19 @@ void main() {
       expect(c.duas, isNotEmpty, reason: c.id);
       for (final d in c.duas) {
         expect(d.text.trim(), isNotEmpty);
-        expect(d.source.trim(), isNotEmpty);
+        if (c.id != 'sunnah') expect(d.source.trim(), isNotEmpty);
         expect(d.count, greaterThan(0));
       }
     }
-    // Quran duas come from the Mushaf text with verse marks.
+    // Quran duas come from the Mushaf text.
     final quran = builtInDuas.firstWhere((c) => c.id == 'quran');
-    expect(quran.duas.every((d) => d.quran && d.text.contains('۝')), isTrue);
-    expect(quran.duas.first.text, endsWith('۝٢٠١'));
+    expect(quran.duas, hasLength(42));
+    expect(quran.duas.every((d) => d.quran), isTrue);
+    expect(quran.duas.first.text, endsWith('۝١٢٧'));
+    expect(quran.duas.first.source, '(البقرة ١٢٧)');
+    // Mohamed's Sunnah list, without the ones already in the app.
+    final sunnah = builtInDuas.firstWhere((c) => c.id == 'sunnah');
+    expect(sunnah.duas, hasLength(49));
     // Only the deceased have a woman's wording.
     expect(builtInDuas.where((c) => c.hasFemaleForms).map((c) => c.id), [
       'deceased',

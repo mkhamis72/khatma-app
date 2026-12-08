@@ -37,22 +37,45 @@ def bare(w):
     return ''.join(c for c in w if 'ء' <= c <= 'ي')
 
 
-def v(s, a, b=None, start=None):
-    """Verses a..b of surah s with their numbers; `start` cuts the first
-    verse at that word (the dua inside a longer verse)."""
+def _find(words, phrase, nth=1, after=0):
+    """Index of the nth match of `phrase` (plain letters) in `words`."""
+    want = [bare(x) for x in phrase.split(' ')]
+    hits = [k for k in range(after, len(words) - len(want) + 1)
+            if [bare(w) for w in words[k:k + len(want)]] == want]
+    if len(hits) < nth:
+        raise ValueError(f'{phrase!r} not found in {" ".join(words)}')
+    return hits[nth - 1]
+
+
+def v(s, a, b=None, start=None, nth=1, end=None):
+    """Verses a..b of surah s with their numbers. `start` cuts the first
+    verse at that phrase (its `nth` match): the dua inside a longer verse.
+    `end` cuts the last verse after that phrase, without its number."""
     b = b or a
     out = []
     for i in range(a, b + 1):
-        t = verses[(s, i)]
-        if i == a and start:
-            words = t.split(' ')
-            k = next(j for j, w in enumerate(words) if bare(w) == bare(start))
-            t = ' '.join(words[k:])
-        out.append(f'{t} ۝{str(i).translate(AR)}')
+        words = verses[(s, i)].split(' ')
+        first = _find(words, start, nth) if i == a and start else 0
+        if i == b and end:
+            last = _find(words, end, after=first) + len(end.split(' '))
+            out.append(' '.join(words[first:last]))
+        else:
+            out.append(f'{" ".join(words[first:])} ۝{str(i).translate(AR)}')
     return ' '.join(out)
 
 
 B = verses[(1, 1)]
+
+SURAHS = {2: 'البقرة', 3: 'آل عمران', 4: 'النساء', 5: 'المائدة', 7: 'الأعراف',
+          10: 'يونس', 14: 'إبراهيم', 18: 'الكهف', 20: 'طه', 21: 'الأنبياء',
+          23: 'المؤمنون', 25: 'الفرقان', 27: 'النمل', 28: 'القصص',
+          44: 'الدخان', 46: 'الأحقاف', 59: 'الحشر', 66: 'التحريم'}
+
+
+def Q(s, a, b=None, **cut):
+    """A dua from the Quran, with its surah and verse as the source."""
+    ref = str(a) if b is None else f'{a}–{b}'
+    return D(v(s, a, b, **cut), f'({SURAHS[s]} {ref.translate(AR)})', quran=True)
 
 
 def D(text, source, count=1, note=None, female=None, quran=False):
@@ -185,18 +208,92 @@ cats = [
   D('اللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ، اللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي، ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ، وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ، ثُمَّ أَرْضِنِي بِهِ.',
     '(البخاري)', note='يصلي ركعتين من غير الفريضة ثم يدعو، ويسمّي حاجته مكان «هذا الأمر».'),
 ]),
-('quran', 'أدعية من القرآن', [
-  D(v(2, 201, start='رَبَّنَآ'), '(البقرة ٢٠١)', quran=True),
-  D(v(3, 8), '(آل عمران ٨)', quran=True),
-  D(v(7, 23, start='رَبَّنَا'), '(الأعراف ٢٣)', quran=True),
-  D(v(14, 40, 41), '(إبراهيم ٤٠–٤١)', quran=True),
-  D(v(17, 24, start='وَقُل'), '(الإسراء ٢٤)', quran=True),
-  D(v(20, 25, 28, start='رَبِّ'), '(طه ٢٥–٢٨)', quran=True),
-  D(v(20, 114, start='وَقُل'), '(طه ١١٤)', quran=True),
-  D(v(25, 74, start='رَبَّنَا'), '(الفرقان ٧٤)', quran=True),
-  D(v(59, 10, start='رَبَّنَا'), '(الحشر ١٠)', quran=True),
+('quran', 'أدعية من القرآن الكريم', [
+  Q(2, 127, start='ربنا تقبل'),
+  Q(2, 201, start='ربنا'),
+  Q(2, 250, start='ربنا أفرغ'),
+  Q(2, 286, start='ربنا', end='أو أخطأنا'),
+  Q(2, 286, start='ربنا', nth=2, end='من قبلنا'),
+  Q(2, 286, start='ربنا', nth=3),
+  Q(3, 8),
+  Q(3, 16, start='ربنا'),
+  Q(3, 38, start='رب هب'),
+  Q(3, 53),
+  Q(3, 147, start='ربنا اغفر'),
+  Q(3, 193),
+  Q(3, 194),
+  Q(4, 75, start='واجعل'),
+  Q(5, 114, start='وارزقنا'),
+  Q(7, 23, start='ربنا'),
+  Q(7, 89, start='ربنا افتح'),
+  Q(7, 126, start='ربنا أفرغ'),
+  Q(7, 151, start='وأدخلنا'),
+  Q(7, 155, start='أنت ولينا'),
+  Q(10, 85, 86, start='ربنا لا'),
+  Q(14, 40),
+  Q(14, 41),
+  Q(18, 10, start='ربنا'),
+  Q(20, 25, 26, start='رب'),
+  Q(20, 114, start='رب زدني'),
+  Q(21, 87, start='لا إله'),
+  Q(21, 89, start='رب لا'),
+  Q(23, 29, start='رب أنزلني'),
+  Q(23, 97, 98, start='رب أعوذ'),
+  Q(23, 109, start='ربنا'),
+  Q(23, 118, start='رب اغفر'),
+  Q(25, 65, 66, start='ربنا اصرف'),
+  Q(25, 74, start='ربنا هب'),
+  Q(27, 19, start='رب أوزعني'),
+  Q(28, 16, start='رب إني', end='فاغفر لي'),
+  Q(28, 21, start='رب نجني'),
+  Q(44, 12),
+  Q(46, 15, start='رب أوزعني'),
+  Q(59, 10, start='ربنا'),
+  Q(66, 8, start='ربنا أتمم'),
+  Q(66, 11, start='رب ابن', end='في الجنة'),
 ]),
 ]
+
+
+# Duas from the Sunnah, as Mohamed listed them (tool/data/sunnah_duas.txt),
+# minus any already in the app (here or in the adhkar).
+def norm(t):
+    t = re.sub('[إأآٱ]', 'ا', t).replace('ة', 'ه').replace('ى', 'ي')
+    return ''.join(c for c in t if 'ء' <= c <= 'ي')
+
+
+def tidy(t):
+    t = t.strip().rstrip('.').strip()
+    t = re.sub(r'\s+([،؛.])', r'\1', t)
+    t = re.sub(r'([،؛.])(?=\S)', r'\1 ', t)
+    t = re.sub(r'\s{2,}', ' ', t)
+    fixes = {'عُفُوٌّ': 'عَفُوٌّ', 'اسْتَغِيثُ': 'أَسْتَغِيثُ', 'وَمَاأَسْرَفْتُ': 'وَمَا أَسْرَفْتُ',
+             'القرآن': 'الْقُرْآنَ', 'الْآخر': 'الْآخِرُ'}
+    for a, b in fixes.items():
+        t = t.replace(a, b)
+    return t + '.'
+
+
+import difflib
+existing = [d['text'] for _, _, ds in cats for d in ds]
+existing += re.findall(r"text: '([^']*)'", open('lib/core/adhkar/hisn_adhkar.dart').read())
+existing_n = [norm(x) for x in existing]
+sunnah = []
+skipped = []
+for n, body in re.findall(r'^\((\d+)\) \((.*)\)\s*\.?\s*$', open('tool/data/sunnah_duas.txt').read(), re.M):
+    t = tidy(body)
+    k = norm(t)
+    dup = next((e for e in existing_n
+                if k in e or difflib.SequenceMatcher(None, k, e).ratio() > 0.85), None)
+    # 8 and 49 are the mosque dua and the adhkar's «اللهم عالم الغيب» in
+    # other wording.
+    if dup or int(n) in (8, 49):
+        skipped.append(int(n))
+        continue
+    sunnah.append(D(t, ''))
+cats.insert([c[0] for c in cats].index('quran') + 1,
+            ('sunnah', 'أدعية من السنة النبوية', sunnah))
+print('sunnah kept', len(sunnah), 'skipped as already in the app:', skipped)
 
 
 def q(s):
@@ -221,7 +318,8 @@ for cid, title, duas in cats:
             out.append(f'        note: {q(d["note"])},')
         if d['count'] != 1:
             out.append(f'        count: {d["count"]},')
-        out.append(f'        source: {q(d["source"])},')
+        if d['source']:
+            out.append(f'        source: {q(d["source"])},')
         if d['quran']:
             out.append('        quran: true,')
         out.append('      ),')

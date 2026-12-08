@@ -5,7 +5,7 @@ class Dua {
     this.femaleText,
     this.note,
     this.count = 1,
-    required this.source,
+    this.source = '',
     this.quran = false,
   });
 
@@ -17,6 +17,8 @@ class Dua {
   /// When or how it is said.
   final String? note;
   final int count;
+
+  /// Where it comes from; empty when not given.
   final String source;
 
   /// Quran text, shown in the Mushaf font.

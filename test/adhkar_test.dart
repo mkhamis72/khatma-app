@@ -185,10 +185,32 @@ void main() {
       }
       expect(inCard('تم ✓'), findsOneWidget);
       expect(inCard('قلته ٣ من ٣'), findsOneWidget);
-      await tester.tap(inCard('ارجع مرة'));
+      await tester.ensureVisible(inCard('لم يتم'));
+      await tester.pumpAndSettle();
+      await tester.tap(inCard('لم يتم'));
       await tester.pump();
       expect(inCard('تم ✓'), findsNothing);
-      expect(inCard('١'), findsOneWidget);
+      expect(inCard('٣'), findsOneWidget);
+    });
+
+    testWidgets('a repeated dhikr can be marked done all at once', (
+      tester,
+    ) async {
+      await pump(tester);
+      final card = find.byKey(const ValueKey('m:ikhlas'));
+      await tester.scrollUntilVisible(card, 300, scrollable: list('m:'));
+      await tester.pumpAndSettle();
+      Finder inCard(String t) =>
+          find.descendant(of: card, matching: find.text(t));
+      await tester.tap(card);
+      await tester.pump();
+      await tester.ensureVisible(inCard('تم'));
+      await tester.pumpAndSettle();
+      await tester.tap(inCard('تم'));
+      await tester.pump();
+      expect(inCard('تم ✓'), findsOneWidget);
+      expect(inCard('قلته ٣ من ٣'), findsOneWidget);
+      expect(inCard('تم'), findsNothing);
     });
 
     testWidgets('a once-only dhikr can be marked not done', (tester) async {

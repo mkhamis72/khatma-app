@@ -48,6 +48,16 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
     setState(() => _said[key] = said - 1);
   }
 
+  void _finish(String key, int count) {
+    HapticFeedback.mediumImpact();
+    setState(() => _said[key] = count);
+  }
+
+  void _clear(String key) {
+    HapticFeedback.selectionClick();
+    setState(() => _said.remove(key));
+  }
+
   void _reset(String prefix) =>
       setState(() => _said.removeWhere((k, _) => k.startsWith(prefix)));
 
@@ -203,6 +213,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             said: _said['$prefix${d.id}'] ?? 0,
             onTap: () => _tap('$prefix${d.id}', d.count),
             onUndo: () => _undo('$prefix${d.id}'),
+            onAllDone: () => _finish('$prefix${d.id}', d.count),
+            onNotDone: () => _clear('$prefix${d.id}'),
           ),
         const SizedBox(height: 12),
         OutlinedButton.icon(
@@ -251,6 +263,8 @@ class _AdhkarScreenState extends State<AdhkarScreen> {
             said: _said['c:${d.id}'] ?? 0,
             onTap: () => _tap('c:${d.id}', d.count),
             onUndo: () => _undo('c:${d.id}'),
+            onAllDone: () => _finish('c:${d.id}', d.count),
+            onNotDone: () => _clear('c:${d.id}'),
             note: switch (d.slot) {
               DhikrSlot.evening => l10n.adhkarWhenEvening,
               DhikrSlot.custom when d.minutes != null => l10n.adhkarRemindAt(
@@ -286,6 +300,8 @@ class DhikrCard extends StatelessWidget {
     required this.said,
     required this.onTap,
     required this.onUndo,
+    required this.onAllDone,
+    required this.onNotDone,
     this.note,
     this.onEdit,
   });
@@ -295,6 +311,12 @@ class DhikrCard extends StatelessWidget {
   final int said;
   final VoidCallback onTap;
   final VoidCallback onUndo;
+
+  /// Marks the whole count as said at once.
+  final VoidCallback onAllDone;
+
+  /// Clears the count back to zero.
+  final VoidCallback onNotDone;
   final String? note;
   final VoidCallback? onEdit;
 
@@ -371,16 +393,6 @@ class DhikrCard extends StatelessWidget {
                       onPressed: onEdit,
                       icon: const Icon(Icons.edit_rounded),
                     ),
-                  if (said > 0)
-                    TextButton.icon(
-                      onPressed: onUndo,
-                      icon: const Icon(Icons.undo_rounded),
-                      label: Text(
-                        done && dhikr.count == 1
-                            ? l10n.adhkarNotDone
-                            : l10n.adhkarUndoOne,
-                      ),
-                    ),
                   const SizedBox(width: 4),
                   if (done)
                     Text(
@@ -404,6 +416,31 @@ class DhikrCard extends StatelessWidget {
                     ),
                 ],
               ),
+              if (said > 0 || (dhikr.count > 1 && !done))
+                Wrap(
+                  alignment: WrapAlignment.end,
+                  spacing: 8,
+                  children: [
+                    if (said > 0 && !done)
+                      TextButton.icon(
+                        onPressed: onUndo,
+                        icon: const Icon(Icons.undo_rounded),
+                        label: Text(l10n.adhkarUndoOne),
+                      ),
+                    if (done)
+                      TextButton.icon(
+                        onPressed: onNotDone,
+                        icon: const Icon(Icons.undo_rounded),
+                        label: Text(l10n.adhkarNotDone),
+                      ),
+                    if (dhikr.count > 1 && !done)
+                      FilledButton.tonalIcon(
+                        onPressed: onAllDone,
+                        icon: const Icon(Icons.done_all_rounded),
+                        label: Text(l10n.adhkarAllDone),
+                      ),
+                  ],
+                ),
             ],
           ),
         ),

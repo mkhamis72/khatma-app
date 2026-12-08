@@ -487,7 +487,7 @@
   "homeMushaf": "المصحف",
   "homeMushafHint": "اقرأ من حيث وقفت",
   "settingsMushafSource": "مصدر المصحف",
-  "settingsMushafSourceText": "نص المصحف وخط حفص العثماني (الإصدار ٣٫٠) من مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، بترتيب صفحات وسطور مصحف المدينة. البيانات مجمّعة عن طريق quran.ws (CC BY 4.0). تسجيلات الأذان من موقع PrayTimes.org.",
+  "settingsMushafSourceText": "نص المصحف وخط حفص العثماني (الإصدار ٣٫٠) من مجمع الملك فهد لطباعة المصحف الشريف بالمدينة المنورة، بترتيب صفحات وسطور مصحف المدينة. البيانات مجمّعة عن طريق quran.ws (CC BY 4.0).",
   "settingsGuide": "دليل الاستخدام",
   "settingsGuideHint": "كتيّب PDF بيشرح كل حاجة في التطبيق",
   "deleteAccount": "احذف حسابي",
@@ -654,5 +654,15 @@
   "duasOccasionHint": "مثلًا: لأمي، قبل الامتحان",
   "duasDelete": "احذف الدعاء",
   "duasDeleteConfirm": "تحذف الدعاء ده؟",
-  "duasMineEmpty": "لسه ما ضفتش أدعية. دوس على «أضف دعاء» واكتب أي دعاء تحب تحفظه هنا."
+  "duasMineEmpty": "لسه ما ضفتش أدعية. دوس على «أضف دعاء» واكتب أي دعاء تحب تحفظه هنا.",
+  "homeAbout": "عن التطبيق",
+  "aboutTitle": "عن التطبيق",
+  "aboutSources": "المصادر",
+  "aboutSourceAdhkar": "الأذكار والأدعية",
+  "aboutSourceAdhkarText": "الأذكار والأدعية المأثورة من كتاب «حصن المسلم» لسعيد بن علي بن وهف القحطاني، وأدعية القرآن منقولة من نص المصحف نفسه.",
+  "aboutSourcePrayer": "مواقيت الصلاة والقبلة",
+  "aboutSourcePrayerText": "المواقيت واتجاه القبلة بيتحسبوا على موبايلك من موقعك بمكتبة adhan_dart (رخصة MIT). تسجيلات الأذان من موقع PrayTimes.org.",
+  "aboutSourceFonts": "الخطوط",
+  "aboutSourceFontsText": "خط حفص العثماني من مجمع الملك فهد، وخط Noto Naskh Arabic (رخصة SIL Open Font License).",
+  "adhkarAllDone": "تم"
 }
