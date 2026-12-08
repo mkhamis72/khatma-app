@@ -88,10 +88,12 @@ void main() {
         expect(d.count, greaterThan(0));
       }
     }
-    // Quran duas come from the Mushaf text with verse marks.
+    // Quran duas come from the Mushaf text.
     final quran = builtInDuas.firstWhere((c) => c.id == 'quran');
-    expect(quran.duas.every((d) => d.quran && d.text.contains('۝')), isTrue);
-    expect(quran.duas.first.text, endsWith('۝٢٠١'));
+    expect(quran.duas, hasLength(42));
+    expect(quran.duas.every((d) => d.quran), isTrue);
+    expect(quran.duas.first.text, endsWith('۝١٢٧'));
+    expect(quran.duas.first.source, '(البقرة ١٢٧)');
     // Only the deceased have a woman's wording.
     expect(builtInDuas.where((c) => c.hasFemaleForms).map((c) => c.id), [
       'deceased',
