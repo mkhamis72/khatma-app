@@ -7,6 +7,7 @@ import 'core/prayer/prayer_alerts.dart';
 import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
+import 'core/support/support_info.dart';
 import 'data/auth_service.dart';
 import 'data/khatma_repository.dart';
 
@@ -22,6 +23,7 @@ class AppServices {
     this.compass = const NoCompass(),
     this.prayerAlerts = const NoPrayerAlerts(),
     this.adhkarAlerts = const NoAdhkarAlerts(),
+    this.support = const NoSupport(),
     String? inviteCode,
   }) : push = push ?? NoPush(),
        pendingInviteCode = ValueNotifier(inviteCode);
@@ -35,6 +37,7 @@ class AppServices {
   final Compass compass;
   final PrayerAlerts prayerAlerts;
   final AdhkarAlerts adhkarAlerts;
+  final SupportSource support;
 
   /// An invite code from the link the app was opened with (web), waiting
   /// to be shown once the user is signed in.

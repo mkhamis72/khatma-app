@@ -156,7 +156,7 @@ class _HomeScreenState extends State<HomeScreen> {
             _HomeCard(
               icon: Icons.info_outline_rounded,
               title: l10n.homeAbout,
-              onTap: () => open(const AboutScreen()),
+              onTap: () => open(AboutScreen(support: services.support)),
             ),
           ],
         ),

@@ -1,18 +1,33 @@
 import 'package:material_ui/material_ui.dart';
-
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/backend/backend_config.dart';
 import '../../core/duas/hisn_duas.dart';
+import '../../core/support/support_info.dart';
+import '../../core/utils/share.dart';
 import '../../l10n/app_localizations.dart';
+import '../support/support_screen.dart';
 
-/// The app owner's dua (kept in Arabic in every language), followed by the
-/// sources, the user guide and the privacy policy.
-class AboutScreen extends StatelessWidget {
-  const AboutScreen({super.key, this.openUrl = _launch});
+/// The app owner's dua (kept in Arabic in every language), followed by a
+/// way to support the app, the sources, the user guide and the privacy
+/// policy.
+class AboutScreen extends StatefulWidget {
+  const AboutScreen({
+    super.key,
+    this.openUrl = _launch,
+    this.support = const NoSupport(),
+    this.playStore = BackendConfig.playStore,
+  });
 
   /// Opens a web page (replaced in tests).
   final Future<void> Function(Uri url) openUrl;
+
+  /// Where donations can be sent (hidden while empty).
+  final SupportSource support;
+
+  /// The Google Play build: ask for dua and sharing, never for money.
+  final bool playStore;
 
   static Future<void> _launch(Uri url) =>
       launchUrl(url, mode: LaunchMode.externalApplication);
@@ -37,6 +52,17 @@ class AboutScreen extends StatelessWidget {
       .expand((c) => c.duas)
       .firstWhere((d) => d.source == '(الحشر ١٠)')
       .text;
+
+  @override
+  State<AboutScreen> createState() => _AboutScreenState();
+}
+
+class _AboutScreenState extends State<AboutScreen> {
+  late final Future<SupportInfo> _support = widget.playStore
+      ? Future.value(const SupportInfo())
+      : widget.support.load();
+
+  Future<void> Function(Uri url) get openUrl => widget.openUrl;
 
   @override
   Widget build(BuildContext context) {
@@ -85,13 +111,13 @@ class AboutScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Text(
-                          duaOpening,
+                          AboutScreen.duaOpening,
                           textAlign: TextAlign.justify,
                           style: body,
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          '﴿$verse﴾',
+                          '﴿${AboutScreen.verse}﴾',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.titleLarge?.copyWith(
                             fontFamily: 'UthmanicHafs',
@@ -105,7 +131,7 @@ class AboutScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          duaClosing,
+                          AboutScreen.duaClosing,
                           textAlign: TextAlign.center,
                           style: body,
                         ),
@@ -115,6 +141,41 @@ class AboutScreen extends StatelessWidget {
                 ),
               ),
             ),
+            if (widget.playStore)
+              _SupportCard(
+                title: l10n.supportPlayTitle,
+                text: l10n.supportPlayText,
+                icon: Icons.share_rounded,
+                button: l10n.supportShareApp,
+                onPressed: () => shareOrCopy(
+                  context,
+                  ShareParams(
+                    text: l10n.supportShareText(BackendConfig.webAppUrl),
+                  ),
+                ),
+              )
+            else
+              FutureBuilder<SupportInfo>(
+                future: _support,
+                builder: (context, snap) {
+                  final info = snap.data;
+                  if (info == null || info.isEmpty) {
+                    return const SizedBox.shrink();
+                  }
+                  return _SupportCard(
+                    title: l10n.supportTitle,
+                    text: l10n.supportText,
+                    icon: Icons.volunteer_activism_rounded,
+                    button: l10n.supportButton,
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) =>
+                            SupportScreen(info: info, openUrl: openUrl),
+                      ),
+                    ),
+                  );
+                },
+              ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
               child: Text(l10n.aboutSources, style: theme.textTheme.titleLarge),
@@ -160,6 +221,54 @@ class AboutScreen extends StatelessWidget {
               onTap: () => openUrl(Uri.parse(BackendConfig.privacyUrl)),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A quiet card under the dua: one line of text and one big button.
+class _SupportCard extends StatelessWidget {
+  const _SupportCard({
+    required this.title,
+    required this.text,
+    required this.icon,
+    required this.button,
+    required this.onPressed,
+  });
+
+  final String title;
+  final String text;
+  final IconData icon;
+  final String button;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(title, style: theme.textTheme.titleLarge),
+              const SizedBox(height: 8),
+              Text(text, style: theme.textTheme.titleMedium),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                icon: Icon(icon),
+                label: Text(button),
+                style: FilledButton.styleFrom(
+                  minimumSize: const Size.fromHeight(56),
+                  textStyle: theme.textTheme.titleMedium,
+                ),
+                onPressed: onPressed,
+              ),
+            ],
+          ),
         ),
       ),
     );
