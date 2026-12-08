@@ -664,5 +664,21 @@
   "aboutSourcePrayerText": "المواقيت واتجاه القبلة بيتحسبوا على موبايلك من موقعك بمكتبة adhan_dart (رخصة MIT). تسجيلات الأذان من موقع PrayTimes.org.",
   "aboutSourceFonts": "الخطوط",
   "aboutSourceFontsText": "خط حفص العثماني من مجمع الملك فهد، وخط Noto Naskh Arabic (رخصة SIL Open Font License).",
-  "adhkarAllDone": "تم"
+  "adhkarAllDone": "تم",
+  "supportTitle": "ساهم في استمرار التطبيق",
+  "supportText": "التطبيق مجاني بالكامل ومن غير إعلانات، وهيفضل كده. لو حابب تساهم في تكاليف السيرفر والتطوير فده اختيارك، وأجرك على الله إن شاء الله.",
+  "supportButton": "ادعم التطبيق",
+  "supportHowTo": "اختار الطريقة اللي تناسبك. دوس «انسخ» والصق الرقم أو العنوان في تطبيق البنك أو المحفظة.",
+  "supportInstapay": "إنستاباي",
+  "supportVodafoneCash": "فودافون كاش",
+  "supportPaypal": "PayPal (من برّه مصر)",
+  "supportCopy": "انسخ",
+  "supportOpen": "افتح",
+  "supportCopied": "اتنسخ",
+  "supportThanks": "جزاك الله خيرًا. ولو مش هتقدر تتبرع، دعوة بظهر الغيب ومشاركة التطبيق مع أهلك أحسن دعم.",
+  "supportPlayTitle": "ادعمنا بالدعاء والمشاركة",
+  "supportPlayText": "التطبيق مجاني بالكامل ومن غير إعلانات. أحسن دعم دعوة بظهر الغيب، وإنك تشارك التطبيق مع أهلك وأصحابك.",
+  "supportShareApp": "شارك التطبيق",
+  "supportShareText": "تطبيق «ختمة» لختم القرآن لوحدك أو مع العيلة، مجاني ومن غير إعلانات: {link}",
+  "@supportShareText": {"placeholders": {"link": {"type": "String"}}}
 }

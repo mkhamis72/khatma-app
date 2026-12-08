@@ -22,6 +22,14 @@
     .dua .ayah { font-family: Hafs, serif; font-size: 1.2em; text-align: center; color: #1E6B4E; margin: 8px 0 0; }
     .dua .ref { text-align: center; font-size: .8em; color: #5b665f; }
     .dua .end { text-align: center; }
+    .support { display: none; background: #fff; border: 1px solid #e4dcc8; border-radius: 14px;
+               padding: 16px 18px; margin: 28px 0; font-size: .9em; }
+    .support h2 { color: #1E6B4E; font-size: 1.2em; margin: 0 0 8px; }
+    .support .way { border-top: 1px solid #eee5d0; padding: 12px 0 4px; }
+    .support .val { direction: ltr; font-size: 1.15em; font-weight: bold; word-break: break-all; }
+    .support button, .support a.open { font: inherit; background: #1E6B4E; color: #fff; border: 0; border-radius: 10px;
+               padding: 8px 20px; margin: 6px 4px; text-decoration: none; display: inline-block; cursor: pointer; }
+    .support a.open { background: #fff; color: #1E6B4E; border: 1px solid #1E6B4E; }
   </style>
 </head>
 <body>
@@ -42,7 +50,46 @@
     <p class="ref">(الحشر: ١٠)</p>
     <p class="end">وَآخِرُ دَعْوَانَا أَنِ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ.<br>وَصَلَّى اللَّهُ وَسَلَّمَ عَلَى نَبِيِّنَا مُحَمَّدٍ، وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ.</p>
   </div>
+  <!-- Ways to donate: filled from the support_info table, hidden while empty. -->
+  <div class="support" id="support">
+    <h2>ساهم في استمرار التطبيق</h2>
+    <p>التطبيق مجاني بالكامل ومن غير إعلانات، وهيفضل كده. لو حابب تساهم في تكاليف السيرفر والتطوير فده اختيارك، وأجرك على الله إن شاء الله.</p>
+    <div id="ways"></div>
+  </div>
   <p class="muted">عندك أندرويد؟ <a href="../android/">نزّل التطبيق من هنا</a></p>
 </main>
+<script>
+(function () {
+  var url = "https://mmxexrkxogiklmjqqqqk.supabase.co/rest/v1/support_info?select=instapay,vodafone_cash,paypal";
+  var key = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1teGV4cmt4b2dpa2xtanFxcXFrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxMTg0MTQsImV4cCI6MjExMTY5NDQxNH0.j50oAXhax3itgfFH80SEOgINv0gUFoClKr_U0hJVoOU";
+  var names = { instapay: "إنستاباي", vodafone_cash: "فودافون كاش", paypal: "PayPal (من برّه مصر)" };
+  fetch(url, { headers: { apikey: key, Authorization: "Bearer " + key } })
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (rows) {
+      var row = rows[0] || {}, box = document.getElementById("ways"), any = false;
+      ["instapay", "vodafone_cash", "paypal"].forEach(function (k) {
+        var v = (row[k] || "").trim();
+        if (!v) return;
+        any = true;
+        var way = document.createElement("div"); way.className = "way";
+        var name = document.createElement("div"); name.textContent = names[k];
+        var val = document.createElement("div"); val.className = "val"; val.textContent = v;
+        var copy = document.createElement("button"); copy.textContent = "انسخ";
+        copy.onclick = function () {
+          navigator.clipboard.writeText(v).then(function () { copy.textContent = "اتنسخ ✓"; });
+        };
+        way.append(name, val, copy);
+        if (/^https:\/\//.test(v)) {
+          var open = document.createElement("a"); open.className = "open"; open.textContent = "افتح";
+          open.href = v; open.target = "_blank"; open.rel = "noopener";
+          way.append(open);
+        }
+        box.append(way);
+      });
+      if (any) document.getElementById("support").style.display = "block";
+    })
+    .catch(function () {});
+})();
+</script>
 </body>
 </html>

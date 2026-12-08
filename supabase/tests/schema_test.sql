@@ -502,4 +502,19 @@ select pg_temp.expect((select status from khatmas where id = 'c0000000-0000-0000
   'a personal khatma can be cancelled');
 reset role;
 
+-- Support info: anyone reads it, nobody in the app can change it.
+set role anon;
+select pg_temp.expect((select count(*) from support_info) = 1, 'guests can read support info');
+select pg_temp.expect((select instapay from support_info) = '', 'support info starts empty');
+select pg_temp.expect_error($$update support_info set paypal = 'https://paypal.me/x'$$,
+  'guests cannot change support info');
+set role authenticated;
+select pg_temp.act_as('00000000-0000-0000-0000-00000000000a');
+select pg_temp.expect_error($$update support_info set paypal = 'https://paypal.me/x'$$,
+  'users cannot change support info');
+select pg_temp.expect_error($$insert into support_info (id) values (2)$$,
+  'users cannot add support info');
+reset role;
+
 \echo ALL SCHEMA TESTS PASSED
+

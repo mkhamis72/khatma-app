@@ -11,6 +11,7 @@ import 'core/prayer/prayer_alerts.dart';
 import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
+import 'core/support/support_info.dart';
 import 'core/web/web_links.dart';
 import 'data/auth_service.dart';
 import 'data/supabase_khatma_repository.dart';
@@ -58,6 +59,7 @@ Future<void> main() async {
         compass: SensorCompass(),
         prayerAlerts: prayerAlerts,
         adhkarAlerts: adhkarAlerts,
+        support: SupabaseSupportSource(client),
         // Web invite links look like https://…/khatma-app/?invite=ABC234
         inviteCode: inviteCodeFrom(Uri.base),
       ),

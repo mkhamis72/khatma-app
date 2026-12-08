@@ -343,5 +343,20 @@
   "aboutSourcePrayerText": "Prayer times and the Qibla direction are calculated on your phone from your location with the adhan_dart library (MIT licence). Adhan recordings from PrayTimes.org.",
   "aboutSourceFonts": "Fonts",
   "aboutSourceFontsText": "Uthmanic Hafs font by the King Fahd Complex, and Noto Naskh Arabic (SIL Open Font License).",
-  "adhkarAllDone": "Done"
+  "adhkarAllDone": "Done",
+  "supportTitle": "Help keep the app going",
+  "supportText": "The app is completely free with no ads, and will stay that way. If you would like to help with server and development costs, that is up to you, and may Allah reward you.",
+  "supportButton": "Support the app",
+  "supportHowTo": "Pick the way that suits you. Tap “Copy” and paste the number or address into your bank or wallet app.",
+  "supportInstapay": "InstaPay",
+  "supportVodafoneCash": "Vodafone Cash",
+  "supportPaypal": "PayPal (outside Egypt)",
+  "supportCopy": "Copy",
+  "supportOpen": "Open",
+  "supportCopied": "Copied",
+  "supportThanks": "May Allah reward you. If you can't donate, a dua for us and sharing the app with your family is the best support.",
+  "supportPlayTitle": "Support us with dua and sharing",
+  "supportPlayText": "The app is completely free with no ads. The best support is a dua for us, and sharing the app with your family and friends.",
+  "supportShareApp": "Share the app",
+  "supportShareText": "“Khatma”, an app to complete the Quran alone or with family, free and without ads: {link}"
 }

@@ -41,4 +41,11 @@ abstract final class BackendConfig {
     'EMAIL_LOGIN',
     defaultValue: true,
   );
+
+  /// The Google Play build (made with --dart-define=STORE=play). Play's
+  /// payments policy doesn't allow links to outside payment methods for
+  /// donations to an individual developer, so that build asks only for
+  /// dua and sharing; the downloadable APK and the web version also show
+  /// the ways to donate.
+  static const playStore = String.fromEnvironment('STORE') == 'play';
 }
