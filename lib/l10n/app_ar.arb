@@ -680,5 +680,13 @@
   "supportPlayText": "التطبيق مجاني بالكامل ومن غير إعلانات. أحسن دعم دعوة بظهر الغيب، وإنك تشارك التطبيق مع أهلك وأصحابك.",
   "supportShareApp": "شارك التطبيق",
   "supportShareText": "تطبيق «ختمة» لختم القرآن لوحدك أو مع العيلة، مجاني ومن غير إعلانات: {link}",
-  "@supportShareText": {"placeholders": {"link": {"type": "String"}}}
+  "@supportShareText": {"placeholders": {"link": {"type": "String"}}},
+  "mushafMarkPage": "قرأت الصفحة دي",
+  "mushafPageRead": "الصفحة دي اتقرأت",
+  "mushafMarkedUnread": "{unit} رجع مش مقروء",
+  "@mushafMarkedUnread": {"placeholders": {"unit": {"type": "String"}}},
+  "personalUndoDay": "تراجع",
+  "personalUndoDayConfirm": "ترجّع ورد {day} مش مقروء؟",
+  "@personalUndoDayConfirm": {"placeholders": {"day": {"type": "String"}}},
+  "personalMarkedToday": "اتسجّل ورد النهارده"
 }

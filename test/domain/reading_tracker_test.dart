@@ -54,6 +54,38 @@ void main() {
     }
     expect(t.pageShown(10), [3]);
     t.forget(3);
-    expect(t.finishedCurrentPage(), [3]);
+    expect(t.isPageRead(8), isFalse, reason: 'undo makes its pages unread');
+    expect(t.finishedCurrentPage(), isEmpty);
+    for (final p in [7, 8, 9]) {
+      t.markPage(p);
+    }
+    expect(t.isShareRead, isTrue);
+  });
+
+  test('pages can be marked and taken back one by one', () {
+    final t = ReadingTracker(QuarterRange(2, 2)); // pages 5..7
+    expect(t.markPage(5), isEmpty);
+    expect(t.markPage(6), isEmpty);
+    expect(t.markPage(7), [2]);
+    expect(t.unmarkPage(6), [2]);
+    expect(t.isPageRead(6), isFalse);
+    // Turning past a page taken back doesn't read it again.
+    t.pageShown(6);
+    expect(t.pageShown(7), isEmpty);
+    expect(t.markPage(6), [2]);
+    expect(t.markPage(40), isEmpty, reason: 'outside the share');
+  });
+
+  test('restored pages and where to resume', () {
+    final t = ReadingTracker(QuarterRange(2, 3)); // pages 5..9
+    t.restorePages({5, 6});
+    expect(t.resumePage(null), 7);
+    expect(t.resumePage(8), 8);
+    expect(t.resumePage(100), 7, reason: 'last page seen outside the share');
+    // Pages that would finish a quarter the server says is unread are
+    // dropped (it was undone from the share screen).
+    final u = ReadingTracker(QuarterRange(2, 3));
+    u.restorePages({5, 6, 7, 8});
+    expect(u.readPages, {8});
   });
 }

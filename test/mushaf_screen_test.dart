@@ -68,11 +68,56 @@ void main() {
     expect(find.textContaining('اتسجّل إنك قريت'), findsOneWidget);
     expect(find.text('خلّصت نصيبك. تقبّل الله منك'), findsOneWidget);
 
-    await tester.tap(find.text('تراجع'));
+    await tester.tap(
+      find.descendant(of: find.byType(SnackBar), matching: find.text('تراجع')),
+    );
     await tester.pumpAndSettle();
     expect(calls.last.$1, [2]);
     expect(calls.last.$2, isFalse);
     expect(s.lastMushafPage, 7);
+    expect(find.text('خلّصت النصيب'), findsOneWidget);
+  });
+
+  testWidgets('a page can be marked read and taken back with a button', (
+    tester,
+  ) async {
+    final s = await settings();
+    final calls = <(List<int>, bool)>[];
+    Widget screen() => app(
+      MushafScreen(
+        settings: s,
+        mushaf: mushaf,
+        tracker: ReadingTracker(QuarterRange(2, 2)),
+        progressKey: 'claim-1',
+        onRead: (q, read) async => calls.add((q, read)),
+      ),
+    );
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    expect(find.text('٥'), findsOneWidget);
+
+    await tester.tap(find.text('قرأت الصفحة دي'));
+    await tester.pumpAndSettle();
+    expect(find.text('الصفحة دي اتقرأت'), findsOneWidget);
+    expect(s.sharePages('claim-1'), {5});
+
+    await tester.tap(find.text('تراجع'));
+    await tester.pumpAndSettle();
+    expect(find.text('قرأت الصفحة دي'), findsOneWidget);
+    expect(s.sharePages('claim-1'), isEmpty);
+    expect(calls, isEmpty, reason: 'no quarter finished yet');
+
+    await tester.tap(find.text('قرأت الصفحة دي'));
+    await tester.pumpAndSettle();
+    await nextPage(tester);
+    expect(find.text('٦'), findsOneWidget);
+
+    // Coming back opens where the reader stopped, page 5 still read.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpWidget(screen());
+    await tester.pumpAndSettle();
+    expect(find.text('٦'), findsOneWidget);
+    expect(s.sharePages('claim-1'), {5});
   });
 
   testWidgets('opens at the last page read and switches to large text', (

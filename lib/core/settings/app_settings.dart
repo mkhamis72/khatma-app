@@ -78,6 +78,20 @@ class AppSettings extends ChangeNotifier {
   int get lastMushafPage => _prefs.getInt('lastMushafPage') ?? 1;
   set lastMushafPage(int page) => _prefs.setInt('lastMushafPage', page);
 
+  /// Pages of a share (by claim id) read in the Mushaf so far, kept so a
+  /// half-read quarter isn't lost when the Mushaf is closed.
+  Set<int> sharePages(String claimId) => {
+    for (final p in _prefs.getStringList('sharePages:$claimId') ?? const [])
+      ?int.tryParse(p),
+  };
+  void setSharePages(String claimId, Iterable<int> pages) => _prefs
+      .setStringList('sharePages:$claimId', [for (final p in pages) '$p']);
+
+  /// Last Mushaf page seen while reading a share (by claim id).
+  int? shareLastPage(String claimId) => _prefs.getInt('shareLastPage:$claimId');
+  void setShareLastPage(String claimId, int page) =>
+      _prefs.setInt('shareLastPage:$claimId', page);
+
   /// Mushaf shown as large flowing text instead of the printed lines.
   bool get mushafLargeText => _prefs.getBool('mushafLargeText') ?? false;
   set mushafLargeText(bool value) {

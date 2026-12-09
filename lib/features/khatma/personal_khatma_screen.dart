@@ -105,15 +105,29 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
     KhatmaDetails d,
     ({int first, int last}) portion,
   ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
     final claim = d.claims.single;
-    await _run(
-      () => widget.services.khatmas.setRead(
-        claim.id,
-        QuarterRange(portion.first, portion.last).quarters,
-        true,
-      ),
-    );
+    final quarters = QuarterRange(portion.first, portion.last).quarters;
+    await _run(() => widget.services.khatmas.setRead(claim.id, quarters, true));
     final after = _details;
+    if (after != null && mounted) {
+      messenger
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            duration: const Duration(seconds: 6),
+            content: Text(l10n.personalMarkedToday),
+            action: SnackBarAction(
+              label: l10n.undo,
+              onPressed: () => _run(
+                () =>
+                    widget.services.khatmas.setRead(claim.id, quarters, false),
+              ),
+            ),
+          ),
+        );
+    }
     if (after == null && mounted) {
       // Finished: the database closed the khatma.
       await Navigator.of(context).push(
@@ -131,6 +145,27 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
     }
   }
 
+  /// Takes back a day's reading after asking.
+  Future<void> _undoDay(
+    KhatmaDetails d,
+    int day,
+    ({int first, int last}) portion,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final ok = await confirm(
+      context,
+      l10n.personalUndoDayConfirm(l10n.personalDayN(n(day + 1))),
+    );
+    if (!ok) return;
+    await _run(
+      () => widget.services.khatmas.setRead(
+        d.claims.single.id,
+        QuarterRange(portion.first, portion.last).quarters,
+        false,
+      ),
+    );
+  }
+
   /// Reads today's portion in the Mushaf; quarters are marked as pages turn.
   Future<void> _readInMushaf(
     KhatmaDetails d,
@@ -146,6 +181,7 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
             alreadyRead: claim.readQuarters,
             scope: d.khatma.scope,
           ),
+          progressKey: claim.id,
           onRead: (quarters, read) =>
               widget.services.khatmas.setRead(claim.id, quarters, read),
         ),
@@ -195,6 +231,7 @@ class _PersonalKhatmaScreenState extends State<PersonalKhatmaScreen> {
                 busy: _busy,
                 onRead: (p) => _markRead(d, p),
                 onOpenMushaf: (p) => _readInMushaf(d, p),
+                onUndoDay: (i, p) => _undoDay(d, i, p),
               ),
       ),
     );
@@ -258,6 +295,7 @@ class _PlanView extends StatelessWidget {
     required this.busy,
     required this.onRead,
     required this.onOpenMushaf,
+    required this.onUndoDay,
   });
 
   final KhatmaDetails details;
@@ -265,6 +303,7 @@ class _PlanView extends StatelessWidget {
   final bool busy;
   final ValueChanged<({int first, int last})> onRead;
   final ValueChanged<({int first, int last})> onOpenMushaf;
+  final void Function(int day, ({int first, int last}) portion) onUndoDay;
 
   @override
   Widget build(BuildContext context) {
@@ -288,6 +327,9 @@ class _PlanView extends StatelessWidget {
       readQuarters: details.claims.firstOrNull?.readQuarters ?? const {},
     );
     final next = status.nextDay;
+    final readQuarters = details.claims.firstOrNull?.readQuarters ?? const {};
+    bool anyRead(({int first, int last}) p) =>
+        QuarterRange(p.first, p.last).quarters.any(readQuarters.contains);
 
     String portionLabel(({int first, int last}) p) => p.first == p.last
         ? quarterLabel(l10n, p.first)
@@ -377,6 +419,13 @@ class _PlanView extends StatelessWidget {
             ),
             subtitle: Text(portionLabel(plan[i])),
             selected: i == status.todayIndex,
+            trailing: anyRead(plan[i])
+                ? TextButton.icon(
+                    onPressed: busy ? null : () => onUndoDay(i, plan[i]),
+                    icon: const Icon(Icons.undo_rounded),
+                    label: Text(l10n.personalUndoDay),
+                  )
+                : null,
           ),
       ],
     );

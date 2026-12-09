@@ -292,6 +292,7 @@ class _KhatmaScreenState extends State<KhatmaScreen> {
             alreadyRead: claim.readQuarters,
             scope: _details?.khatma.scope ?? KhatmaScope.quran,
           ),
+          progressKey: claim.id,
           onRead: (quarters, read) => _repo.setRead(claim.id, quarters, read),
         ),
       ),
