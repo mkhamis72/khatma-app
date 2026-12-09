@@ -418,6 +418,53 @@ void main() {
     expect(find.text('اتقرأ ٨ من ٢٤٠ ربع'), findsOneWidget);
   });
 
+  testWidgets('personal khatma: a day already read can be taken back', (
+    tester,
+  ) async {
+    await pumpApp(tester);
+    final nav = tester.state<NavigatorState>(find.byType(Navigator).first);
+    nav.push(
+      MaterialPageRoute<void>(
+        builder: (_) => PersonalKhatmaScreen(
+          services: services,
+          clock: () => DateTime(2026, 12, 3, 10),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('٣٠ يوم'));
+    await tester.pumpAndSettle();
+    expect(find.text('تراجع'), findsNothing);
+
+    await tester.tap(find.text('قرأت الورد ده'));
+    await tester.pumpAndSettle();
+    expect(find.text('اتسجّل ورد النهارده'), findsOneWidget);
+    expect(find.text('اتقرأ ٨ من ٢٤٠ ربع'), findsOneWidget);
+
+    // The undo button next to day 1 in the plan, after a confirmation.
+    final undoDay = find.descendant(
+      of: find.byType(ListTile),
+      matching: find.widgetWithText(TextButton, 'تراجع'),
+    );
+    await tester.scrollUntilVisible(
+      undoDay,
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(undoDay);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('ترجّع ورد اليوم ١ مش مقروء؟'), findsOneWidget);
+    await tester.tap(find.text('أيوه'));
+    await tester.pumpAndSettle();
+    expect(undoDay, findsNothing);
+    await tester.scrollUntilVisible(
+      find.text('اتقرأ ٠ من ٢٤٠ ربع'),
+      -200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('ورد النهارده · اليوم ١'), findsOneWidget);
+  });
+
   testWidgets('personal khatma can be cancelled and started again', (
     tester,
   ) async {

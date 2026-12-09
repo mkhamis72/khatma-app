@@ -17,6 +17,7 @@ class MushafScreen extends StatefulWidget {
     this.initialPage,
     this.tracker,
     this.onRead,
+    this.progressKey,
     this.mushaf,
   });
 
@@ -31,6 +32,10 @@ class MushafScreen extends StatefulWidget {
   /// Saves quarters as read (true) or not read (false).
   final Future<void> Function(List<int> quarters, bool read)? onRead;
 
+  /// Keeps the pages read and the last page seen between visits (the
+  /// share's claim id).
+  final String? progressKey;
+
   /// For tests; loaded from the app's assets otherwise.
   final Mushaf? mushaf;
 
@@ -41,16 +46,22 @@ class MushafScreen extends StatefulWidget {
 class _MushafScreenState extends State<MushafScreen> {
   late final int _start =
       widget.initialPage ??
-      widget.tracker?.firstPage ??
+      widget.tracker?.resumePage(
+        widget.progressKey == null
+            ? null
+            : widget.settings.shareLastPage(widget.progressKey!),
+      ) ??
       widget.settings.lastMushafPage;
   late final _controller = PageController(initialPage: _start - 1);
   late int _page = _start;
   Mushaf? _mushaf;
-  bool _shareFinished = false;
-
   @override
   void initState() {
     super.initState();
+    final key = widget.progressKey;
+    if (key != null) {
+      widget.tracker?.restorePages(widget.settings.sharePages(key));
+    }
     _mushaf = widget.mushaf;
     if (_mushaf == null) {
       Mushaf.load().then((m) {
@@ -70,7 +81,60 @@ class _MushafScreenState extends State<MushafScreen> {
     widget.settings.lastMushafPage = page;
     if (_page != page) setState(() => _page = page);
     final tracker = widget.tracker;
-    if (tracker != null) _report(tracker.pageShown(page));
+    if (tracker == null) return;
+    final key = widget.progressKey;
+    if (key != null && tracker.inShare(page)) {
+      widget.settings.setShareLastPage(key, page);
+    }
+    final quarters = tracker.pageShown(page);
+    _savePages();
+    _report(quarters);
+  }
+
+  void _savePages() {
+    final key = widget.progressKey;
+    final tracker = widget.tracker;
+    if (key != null && tracker != null) {
+      widget.settings.setSharePages(key, tracker.readPages);
+    }
+  }
+
+  String _label(AppLocalizations l10n, List<int> quarters) =>
+      quarters.length == 1
+      ? quarterLabel(l10n, quarters.single)
+      : l10n.claimRange(
+          quarterLabel(l10n, quarters.first),
+          quarterLabel(l10n, quarters.last),
+        );
+
+  void _markPage() {
+    final quarters = widget.tracker!.markPage(_page);
+    setState(() {});
+    _savePages();
+    _report(quarters);
+  }
+
+  Future<void> _unmarkPage() async {
+    final onRead = widget.onRead!;
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final quarters = widget.tracker!.unmarkPage(_page);
+    setState(() {});
+    _savePages();
+    if (quarters.isEmpty) return;
+    try {
+      await onRead(quarters, false);
+    } catch (_) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
+      return;
+    }
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.mushafMarkedUnread(_label(l10n, quarters))),
+        ),
+      );
   }
 
   Future<void> _report(List<int> quarters) async {
@@ -87,12 +151,8 @@ class _MushafScreenState extends State<MushafScreen> {
       messenger.showSnackBar(SnackBar(content: Text(l10n.errorNoConnection)));
       return;
     }
-    final label = quarters.length == 1
-        ? quarterLabel(l10n, quarters.single)
-        : l10n.claimRange(
-            quarterLabel(l10n, quarters.first),
-            quarterLabel(l10n, quarters.last),
-          );
+    if (mounted) setState(() {});
+    final label = _label(l10n, quarters);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -105,17 +165,13 @@ class _MushafScreenState extends State<MushafScreen> {
               for (final q in quarters) {
                 widget.tracker?.forget(q);
               }
+              if (mounted) setState(() {});
+              _savePages();
               onRead(quarters, false).ignore();
             },
           ),
         ),
       );
-  }
-
-  Future<void> _finishShare() async {
-    final tracker = widget.tracker!;
-    await _report(tracker.finishedCurrentPage());
-    if (mounted) setState(() => _shareFinished = true);
   }
 
   @override
@@ -124,8 +180,8 @@ class _MushafScreenState extends State<MushafScreen> {
     final mushaf = _mushaf;
     final tracker = widget.tracker;
     final large = widget.settings.mushafLargeText;
-    final atShareEnd =
-        tracker != null && widget.onRead != null && _page == tracker.lastPage;
+    final inShare =
+        tracker != null && widget.onRead != null && tracker.inShare(_page);
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -161,23 +217,85 @@ class _MushafScreenState extends State<MushafScreen> {
                     ),
                   ),
                   _PageFooter(page: _page),
-                  if (atShareEnd)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                      child: _shareFinished
-                          ? Text(
-                              l10n.mushafShareDone,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleLarge,
-                            )
-                          : FilledButton.icon(
-                              onPressed: _finishShare,
-                              icon: const Icon(Icons.done_all_rounded),
-                              label: Text(l10n.mushafFinishShare),
-                            ),
+                  if (inShare)
+                    _PageReadBar(
+                      read: tracker.isPageRead(_page),
+                      lastPage: _page == tracker.lastPage,
+                      shareDone: tracker.isShareRead,
+                      onRead: _markPage,
+                      onUndo: _unmarkPage,
                     ),
                 ],
               ),
+      ),
+    );
+  }
+}
+
+/// Under a page of the share: "I read this page", or "read ✓" with undo.
+class _PageReadBar extends StatelessWidget {
+  const _PageReadBar({
+    required this.read,
+    required this.lastPage,
+    required this.shareDone,
+    required this.onRead,
+    required this.onUndo,
+  });
+
+  final bool read;
+  final bool lastPage;
+  final bool shareDone;
+  final VoidCallback onRead;
+  final VoidCallback onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final green = Colors.green.shade700;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (shareDone)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 4),
+              child: Text(
+                l10n.mushafShareDone,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleLarge,
+              ),
+            ),
+          if (read)
+            Row(
+              children: [
+                Icon(Icons.check_circle_rounded, color: green, size: 30),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l10n.mushafPageRead,
+                    style: theme.textTheme.titleMedium?.copyWith(color: green),
+                  ),
+                ),
+                OutlinedButton.icon(
+                  onPressed: onUndo,
+                  icon: const Icon(Icons.undo_rounded),
+                  label: Text(l10n.undo),
+                ),
+              ],
+            )
+          else
+            FilledButton.icon(
+              onPressed: onRead,
+              icon: const Icon(Icons.done_rounded),
+              label: Text(
+                lastPage ? l10n.mushafFinishShare : l10n.mushafMarkPage,
+                style: const TextStyle(fontSize: 20),
+              ),
+            ),
+        ],
       ),
     );
   }

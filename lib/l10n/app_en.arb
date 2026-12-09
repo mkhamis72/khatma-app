@@ -358,5 +358,11 @@
   "supportPlayTitle": "Support us with dua and sharing",
   "supportPlayText": "The app is completely free with no ads. The best support is a dua for us, and sharing the app with your family and friends.",
   "supportShareApp": "Share the app",
-  "supportShareText": "“Khatma”, an app to complete the Quran alone or with family, free and without ads: {link}"
+  "supportShareText": "“Khatma”, an app to complete the Quran alone or with family, free and without ads: {link}",
+  "mushafMarkPage": "I read this page",
+  "mushafPageRead": "This page is read",
+  "mushafMarkedUnread": "{unit} is unread again",
+  "personalUndoDay": "Undo",
+  "personalUndoDayConfirm": "Mark {day} as not read?",
+  "personalMarkedToday": "Today's portion is saved"
 }
