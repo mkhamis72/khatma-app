@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -63,6 +64,28 @@ class _AboutScreenState extends State<AboutScreen> {
       : widget.support.load();
 
   Future<void> Function(Uri url) get openUrl => widget.openUrl;
+
+  /// Shares the app logo with the message as its caption; text only if
+  /// the phone or browser can't share a picture.
+  Future<void> _shareApp(String text) async {
+    try {
+      final logo = await rootBundle.load('assets/branding/logo.png');
+      await SharePlus.instance.share(
+        ShareParams(
+          text: text,
+          files: [
+            XFile.fromData(
+              logo.buffer.asUint8List(),
+              mimeType: 'image/png',
+              name: 'khatma.png',
+            ),
+          ],
+        ),
+      );
+    } catch (_) {
+      if (mounted) await shareOrCopy(context, ShareParams(text: text));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -147,13 +170,10 @@ class _AboutScreenState extends State<AboutScreen> {
                 text: l10n.supportPlayText,
                 icon: Icons.share_rounded,
                 button: l10n.supportShareApp,
-                onPressed: () => shareOrCopy(
-                  context,
-                  ShareParams(
-                    text: l10n.supportShareText(
-                      BackendConfig.androidUrl,
-                      BackendConfig.iphoneUrl,
-                    ),
+                onPressed: () => _shareApp(
+                  l10n.supportShareText(
+                    BackendConfig.androidUrl,
+                    BackendConfig.iphoneUrl,
                   ),
                 ),
               )

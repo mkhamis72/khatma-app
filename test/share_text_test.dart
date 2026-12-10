@@ -14,6 +14,7 @@ void main() {
       expect(text, contains('https://mkhamis72.github.io/khatma-app/iphone'));
       expect(text, contains('«ختمة - Khatma»'));
       expect(text, contains('صفحة صفحة'));
+      expect(text, startsWith('السلام عليكم ورحمة الله\n'));
     },
   );
 }
