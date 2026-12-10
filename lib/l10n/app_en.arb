@@ -364,5 +364,9 @@
   "mushafMarkedUnread": "{unit} is unread again",
   "personalUndoDay": "Undo",
   "personalUndoDayConfirm": "Mark {day} as not read?",
-  "personalMarkedToday": "Today's portion is saved"
+  "personalMarkedToday": "Today's portion is saved",
+  "updateTitle": "A new version of the app is ready",
+  "updateText": "Tap \"Update now\", then open the downloaded file and tap \"Update\". Your khatmas and everything else stay as they are.",
+  "updateNow": "Update now",
+  "updateLater": "Later"
 }

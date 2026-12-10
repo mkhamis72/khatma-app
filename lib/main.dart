@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -12,6 +13,7 @@ import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
 import 'core/support/support_info.dart';
+import 'core/update/app_update.dart';
 import 'core/web/web_links.dart';
 import 'data/auth_service.dart';
 import 'data/supabase_khatma_repository.dart';
@@ -60,6 +62,13 @@ Future<void> main() async {
         prayerAlerts: prayerAlerts,
         adhkarAlerts: adhkarAlerts,
         support: SupabaseSupportSource(client),
+        // Sideloaded Android builds only: the Play Store updates its own.
+        updates:
+            !kIsWeb &&
+                defaultTargetPlatform == TargetPlatform.android &&
+                !BackendConfig.playStore
+            ? GitHubReleaseUpdates()
+            : const NoUpdates(),
         // Web invite links look like https://…/khatma-app/?invite=ABC234
         inviteCode: inviteCodeFrom(Uri.base),
       ),

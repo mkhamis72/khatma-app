@@ -28,6 +28,10 @@ abstract final class BackendConfig {
   static const androidUrl = '${webAppUrl}android';
   static const iphoneUrl = '${webAppUrl}iphone';
 
+  /// The release CI replaces on every merge (read to offer updates).
+  static const latestReleaseApi =
+      'https://api.github.com/repos/mkhamis72/khatma-app/releases/tags/latest';
+
   /// Android test builds.
   static const androidDownloadUrl =
       'https://github.com/mkhamis72/khatma-app/releases/latest';

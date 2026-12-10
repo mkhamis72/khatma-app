@@ -1,6 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../app_services.dart';
+import '../../core/backend/backend_config.dart';
+import '../../core/update/app_update.dart';
 import '../../l10n/app_localizations.dart';
 import '../about/about_screen.dart';
 import '../adhkar/adhkar_screen.dart';
@@ -16,9 +20,23 @@ import '../quran_index/quran_index_screen.dart';
 import '../settings/settings_screen.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key, required this.services});
+  const HomeScreen({
+    super.key,
+    required this.services,
+    this.thisBuild = currentBuild,
+    this.openUrl = _launch,
+  });
 
   final AppServices services;
+
+  /// This build's number (replaced in tests).
+  final int thisBuild;
+
+  /// Opens the download page (replaced in tests).
+  final Future<void> Function(Uri url) openUrl;
+
+  static Future<void> _launch(Uri url) =>
+      launchUrl(url, mode: LaunchMode.externalApplication);
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -27,9 +45,20 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   AppServices get services => widget.services;
 
+  /// A newer APK is on the download link; null until known or dismissed.
+  int? _newBuild;
+
+  Future<void> _checkForUpdate() async {
+    final latest = await services.updates.latestBuild();
+    if (mounted && updateAvailable(latest, current: widget.thisBuild)) {
+      setState(() => _newBuild = latest);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
+    _checkForUpdate();
     services.push.register().ignore();
     services.push.openedKhatma.addListener(_openFromNotification);
     WidgetsBinding.instance.addPostFrameCallback(
@@ -84,6 +113,12 @@ class _HomeScreenState extends State<HomeScreen> {
         child: ListView(
           padding: const EdgeInsets.all(16),
           children: [
+            if (_newBuild != null)
+              _UpdateCard(
+                onUpdate: () =>
+                    widget.openUrl(Uri.parse(BackendConfig.androidUrl)),
+                onLater: () => setState(() => _newBuild = null),
+              ),
             if (auth.displayName case final name?)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
@@ -158,6 +193,66 @@ class _HomeScreenState extends State<HomeScreen> {
               title: l10n.homeAbout,
               onTap: () => open(AboutScreen(support: services.support)),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "A new version is ready": opens the download page, which downloads the
+/// newest APK; installing it keeps all data.
+class _UpdateCard extends StatelessWidget {
+  const _UpdateCard({required this.onUpdate, required this.onLater});
+
+  final VoidCallback onUpdate;
+  final VoidCallback onLater;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    return Card(
+      color: scheme.tertiaryContainer,
+      margin: const EdgeInsets.only(bottom: 16),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.system_update_rounded,
+                  size: 32,
+                  color: scheme.onTertiaryContainer,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    l10n.updateTitle,
+                    style: theme.textTheme.titleLarge?.copyWith(
+                      color: scheme.onTertiaryContainer,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l10n.updateText,
+              style: theme.textTheme.bodyLarge?.copyWith(
+                color: scheme.onTertiaryContainer,
+              ),
+            ),
+            const SizedBox(height: 12),
+            FilledButton.icon(
+              onPressed: onUpdate,
+              icon: const Icon(Icons.download_rounded),
+              label: Text(l10n.updateNow, style: const TextStyle(fontSize: 20)),
+            ),
+            TextButton(onPressed: onLater, child: Text(l10n.updateLater)),
           ],
         ),
       ),

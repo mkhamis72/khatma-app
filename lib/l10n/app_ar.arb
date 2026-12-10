@@ -688,5 +688,9 @@
   "personalUndoDay": "تراجع",
   "personalUndoDayConfirm": "ترجّع ورد {day} مش مقروء؟",
   "@personalUndoDayConfirm": {"placeholders": {"day": {"type": "String"}}},
-  "personalMarkedToday": "اتسجّل ورد النهارده"
+  "personalMarkedToday": "اتسجّل ورد النهارده",
+  "updateTitle": "في نسخة جديدة من التطبيق",
+  "updateText": "دوس «حدّث دلوقتي»، وبعد ما الملف ينزل افتحه ودوس «تحديث». ختماتك وكل حاجة هتفضل زي ما هي.",
+  "updateNow": "حدّث دلوقتي",
+  "updateLater": "بعدين"
 }

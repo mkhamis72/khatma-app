@@ -27,6 +27,7 @@ dependencies:
   firebase_core: 3.15.2
   firebase_messaging: 15.2.10
   url_launcher: ^6.3.3
+  http: any
   geolocator: ^14.0.1
   adhan_dart: ^2.0.2
   sensors_plus: ^7.1.1
