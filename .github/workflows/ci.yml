@@ -127,7 +127,10 @@ jobs:
           # Also as khatma.apk, so .../releases/download/latest/khatma.apk
           # (and the /android page) always gives the newest build.
           cp khatma-${{ github.run_number }}.apk khatma.apk
-          files=(khatma-${{ github.run_number }}.apk khatma.apk)
+          # Also zipped: some phone security apps alter a downloaded APK
+          # (seen with Kaspersky: "digest did not verify"); a zip passes.
+          zip -j khatma.zip khatma.apk
+          files=(khatma-${{ github.run_number }}.apk khatma.apk khatma.zip)
           [ -f khatma-${{ github.run_number }}.aab ] && files+=(khatma-${{ github.run_number }}.aab)
           gh release create latest "${files[@]}" \
             --prerelease --target "$GITHUB_SHA" \

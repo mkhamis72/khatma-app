@@ -38,9 +38,10 @@ void main() {
       _app(const AboutScreen(support: _FixedSupport(SupportInfo()))),
     );
     await tester.pumpAndSettle();
+    // Sharing is always there.
+    await _scrollTo(tester, find.text('شارك التطبيق'));
     await _scrollTo(tester, find.text('سياسة الخصوصية'));
     expect(find.text('ادعم التطبيق'), findsNothing);
-    expect(find.text('شارك التطبيق'), findsNothing);
   });
 
   testWidgets('donation card lists only the filled ways, copy and open', (
