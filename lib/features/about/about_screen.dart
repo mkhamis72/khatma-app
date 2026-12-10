@@ -150,7 +150,10 @@ class _AboutScreenState extends State<AboutScreen> {
                 onPressed: () => shareOrCopy(
                   context,
                   ShareParams(
-                    text: l10n.supportShareText(BackendConfig.webAppUrl),
+                    text: l10n.supportShareText(
+                      BackendConfig.androidUrl,
+                      BackendConfig.iphoneUrl,
+                    ),
                   ),
                 ),
               )

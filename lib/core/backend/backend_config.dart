@@ -24,6 +24,10 @@ abstract final class BackendConfig {
   /// User guide PDF (served with the web version).
   static const guideUrl = '${webAppUrl}guide.pdf';
 
+  /// Short download pages: they always serve the newest build.
+  static const androidUrl = '${webAppUrl}android';
+  static const iphoneUrl = '${webAppUrl}iphone';
+
   /// Android test builds.
   static const androidDownloadUrl =
       'https://github.com/mkhamis72/khatma-app/releases/latest';
