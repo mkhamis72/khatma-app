@@ -8,6 +8,7 @@ import 'core/push/push_service.dart';
 import 'core/reminders/reminder_service.dart';
 import 'core/settings/app_settings.dart';
 import 'core/support/support_info.dart';
+import 'core/update/app_update.dart';
 import 'data/auth_service.dart';
 import 'data/khatma_repository.dart';
 
@@ -24,6 +25,7 @@ class AppServices {
     this.prayerAlerts = const NoPrayerAlerts(),
     this.adhkarAlerts = const NoAdhkarAlerts(),
     this.support = const NoSupport(),
+    this.updates = const NoUpdates(),
     String? inviteCode,
   }) : push = push ?? NoPush(),
        pendingInviteCode = ValueNotifier(inviteCode);
@@ -38,6 +40,9 @@ class AppServices {
   final PrayerAlerts prayerAlerts;
   final AdhkarAlerts adhkarAlerts;
   final SupportSource support;
+
+  /// Tells the home screen when a newer APK is on the download link.
+  final UpdateSource updates;
 
   /// An invite code from the link the app was opened with (web), waiting
   /// to be shown once the user is signed in.
