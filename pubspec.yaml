@@ -43,6 +43,8 @@ flutter:
   # page and line breaks (see tool/gen_mushaf_data.py).
   assets:
     - assets/quran/hafs_pages.json
+    # The app logo, sent as a picture with the share message.
+    - assets/branding/logo.png
 
   # Noto Naskh Arabic (SIL Open Font License, see assets/fonts/OFL.txt):
   # clear Arabic letters on every phone and in every browser.
