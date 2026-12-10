@@ -368,5 +368,6 @@
   "updateTitle": "A new version of the app is ready",
   "updateText": "Tap \"Update now\", then open the downloaded file and tap \"Update\". Your khatmas and everything else stay as they are.",
   "updateNow": "Update now",
-  "updateLater": "Later"
+  "updateLater": "Later",
+  "homeShareHint": "Send it to family and friends on WhatsApp"
 }

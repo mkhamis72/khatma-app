@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../app_services.dart';
 import '../../core/backend/backend_config.dart';
 import '../../core/update/app_update.dart';
+import '../../core/utils/share_app.dart';
 import '../../l10n/app_localizations.dart';
 import '../about/about_screen.dart';
 import '../adhkar/adhkar_screen.dart';
@@ -187,6 +188,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   prayerAlerts: services.prayerAlerts,
                 ),
               ),
+            ),
+            _HomeCard(
+              icon: Icons.share_rounded,
+              title: l10n.supportShareApp,
+              subtitle: l10n.homeShareHint,
+              onTap: () => shareApp(context),
             ),
             _HomeCard(
               icon: Icons.info_outline_rounded,
