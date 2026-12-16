@@ -358,7 +358,9 @@ class _PrintedPage extends StatelessWidget {
           builder: (context, box) {
             final width = box.maxWidth;
             final slot = box.maxHeight / (page <= 2 ? 10 : 15);
-            final size = _fontSize(lines, width, slot);
+            final size = page <= 2
+                ? _openingFontSize(lines, width * 0.75, slot)
+                : _fontSize(width, slot);
             final style = TextStyle(
               fontFamily: _quranFont,
               fontSize: size,
@@ -399,38 +401,54 @@ class _PrintedPage extends StatelessWidget {
     );
   }
 
-  /// Largest font size at which the widest line fits the width and every
-  /// line fits its slot.
-  static double _fontSize(List<MushafLine> lines, double width, double slot) {
-    const probe = 20.0;
-    var widest = 1.0;
-    for (final l in lines.whereType<TextLine>()) {
-      final w = _measure(
-        l.text,
-        const TextStyle(fontFamily: _quranFont, fontSize: probe),
-      );
-      if (w > widest) widest = w;
-    }
-    final byWidth = probe * width / widest;
+  /// One font size for every page: the width of [_referenceEms] font
+  /// sizes fills the line, so the text is as large on one page as on the
+  /// next. The font's lines are not all the same length as printed, so a
+  /// line that comes out wider than the page is narrowed, never made
+  /// shorter (see [_Line]).
+  static double _fontSize(double width, double slot) {
+    final byWidth = width / _referenceEms;
     final bySlot = slot / 1.7;
     return byWidth < bySlot ? byWidth : bySlot;
   }
 }
 
-double _measure(String text, TextStyle style) {
+/// A printed line of the Madani Mushaf in [_quranFont] is mostly between 12
+/// and 20 font sizes wide. Sized so that 87% of lines fit as they are and
+/// the rest are narrowed by less than 20%.
+const _referenceEms = 17.0;
+
+/// Pages 1 and 2: the size at which their widest line fits.
+double _openingFontSize(List<MushafLine> lines, double width, double slot) {
+  const probe = 20.0;
+  var widest = 1.0;
+  for (final l in lines.whereType<TextLine>()) {
+    final w = _measure(
+      l.text,
+      const TextStyle(fontFamily: _quranFont, fontSize: probe),
+    ).width;
+    if (w > widest) widest = w;
+  }
+  final byWidth = probe * width / widest;
+  final bySlot = slot / 1.7;
+  return byWidth < bySlot ? byWidth : bySlot;
+}
+
+Size _measure(String text, TextStyle style) {
   final tp = TextPainter(
     text: TextSpan(text: text, style: style),
     textDirection: TextDirection.rtl,
     maxLines: 1,
   )..layout();
-  final w = tp.width;
+  final size = tp.size;
   tp.dispose();
-  return w;
+  return size;
 }
 
 /// One printed line, stretched to [width] by widening the spaces between
 /// words, as the printed Mushaf does. Short lines (the end of a surah)
-/// stay centred.
+/// stay centred. A line wider than [width] is narrowed to fit, keeping the
+/// height of its letters, so every line reads at the same size.
 class _Line extends StatelessWidget {
   const _Line({required this.text, required this.style, required this.width});
 
@@ -441,21 +459,25 @@ class _Line extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final natural = _measure(text, style);
-    final gaps = ' '.allMatches(text).length;
-    final justify = gaps > 0 && natural > width * 0.7 && natural < width;
-    final spacing = justify ? (width - natural) / gaps : 0.0;
-    return Center(
-      child: FittedBox(
-        fit: BoxFit.scaleDown,
-        child: Text(
-          text,
-          maxLines: 1,
-          softWrap: false,
-          textDirection: TextDirection.rtl,
-          style: style.copyWith(wordSpacing: spacing),
-        ),
-      ),
+    Text line([double spacing = 0]) => Text(
+      text,
+      maxLines: 1,
+      softWrap: false,
+      textDirection: TextDirection.rtl,
+      style: style.copyWith(wordSpacing: spacing),
     );
+    if (natural.width > width) {
+      return Center(
+        child: SizedBox(
+          width: width,
+          height: natural.height,
+          child: FittedBox(fit: BoxFit.fill, child: line()),
+        ),
+      );
+    }
+    final gaps = ' '.allMatches(text).length;
+    final justify = gaps > 0 && natural.width > width * 0.55;
+    return Center(child: line(justify ? (width - natural.width) / gaps : 0));
   }
 }
 
