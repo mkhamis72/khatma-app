@@ -26,6 +26,8 @@ class FakePrayerAlerts implements PrayerAlerts {
   int cancels = 0;
   List<(Prayer, DateTime)>? scheduled;
   String? sound;
+  bool? atTime;
+  int? beforeMinutes;
   final previews = <String>[];
 
   @override
@@ -41,9 +43,13 @@ class FakePrayerAlerts implements PrayerAlerts {
   Future<void> schedule(
     List<(Prayer, DateTime)> times, {
     required String sound,
+    bool atTime = true,
+    int beforeMinutes = 0,
   }) async {
     scheduled = times;
     this.sound = sound;
+    this.atTime = atTime;
+    this.beforeMinutes = beforeMinutes;
   }
 
   @override
@@ -64,8 +70,11 @@ void main() {
     final t = prayerTimesOn(day, cairo, 'egyptian');
     void near(Prayer p, int h, int m) {
       final want = DateTime(2026, 12, 8, h - 2, m);
-      expect(t[p]!.difference(want).inMinutes.abs(), lessThanOrEqualTo(3),
-          reason: '$p ${t[p]}');
+      expect(
+        t[p]!.difference(want).inMinutes.abs(),
+        lessThanOrEqualTo(3),
+        reason: '$p ${t[p]}',
+      );
     }
 
     near(Prayer.fajr, 5, 7);
@@ -170,6 +179,29 @@ void main() {
       await pumpEventQueue();
       expect(alerts.scheduled, isNull);
     });
+
+    test('the reminder before prayer works on its own', () async {
+      settings.place = cairo;
+      settings.prayerBeforeMinutes = 10;
+      await pumpEventQueue();
+      expect(alerts.scheduled, hasLength(3 + 9 * 5));
+      expect(alerts.beforeMinutes, 10);
+      expect(alerts.atTime, isFalse, reason: 'prayer alert is still off');
+
+      settings.prayerAlerts = true;
+      await pumpEventQueue();
+      expect(alerts.atTime, isTrue);
+      expect(alerts.beforeMinutes, 10);
+
+      settings.prayerBeforeMinutes = 0;
+      await pumpEventQueue();
+      expect(alerts.beforeMinutes, 0);
+      expect(alerts.scheduled, isNotNull);
+
+      settings.prayerAlerts = false;
+      await pumpEventQueue();
+      expect(alerts.scheduled, isNull);
+    });
   });
 
   group('Prayer screen', () {
@@ -257,6 +289,31 @@ void main() {
       expect(find.textContaining('الإشعارات مقفولة'), findsOneWidget);
     });
 
+    testWidgets('the reminder before prayer is picked in minutes', (
+      tester,
+    ) async {
+      settings.place = cairo;
+      await pump(tester);
+      final tile = find.text('تذكير قبل الصلاة');
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      expect(find.text('مقفول'), findsOneWidget);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('قبل الأذان بـ 15 دقيقة'));
+      await tester.pumpAndSettle();
+      expect(alerts.permissionAsks, 1);
+      expect(settings.prayerBeforeMinutes, 15);
+      expect(find.text('قبل الأذان بـ 15 دقيقة'), findsOneWidget);
+
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('مقفول').last);
+      await tester.pumpAndSettle();
+      expect(settings.prayerBeforeMinutes, 0);
+      expect(alerts.permissionAsks, 1, reason: 'off needs no permission');
+    });
+
     testWidgets('the calculation method can be changed', (tester) async {
       settings.place = cairo;
       await pump(tester);
@@ -268,7 +325,13 @@ void main() {
       await tester.tap(find.text('أم القرى (مكة المكرمة)'));
       await tester.pumpAndSettle();
       expect(settings.prayerMethod, 'ummAlQura');
-      expect(find.text('طريقة الحساب: أم القرى (مكة المكرمة)'), findsOneWidget);
+      final line = find.text('طريقة الحساب: أم القرى (مكة المكرمة)');
+      await tester.scrollUntilVisible(
+        line,
+        -300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(line, findsOneWidget);
     });
   });
 }

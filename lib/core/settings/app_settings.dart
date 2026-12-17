@@ -150,6 +150,15 @@ class AppSettings extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// A reminder this many minutes before each of the five prayers; 0 when
+  /// off. Works with or without the notification at the prayer itself.
+  int get prayerBeforeMinutes => _prefs.getInt('prayerBeforeMinutes') ?? 0;
+  set prayerBeforeMinutes(int value) {
+    if (value == prayerBeforeMinutes) return;
+    _prefs.setInt('prayerBeforeMinutes', value);
+    notifyListeners();
+  }
+
   /// Morning and evening adhkar reminders, as minutes after midnight;
   /// null when off.
   int? get morningAdhkarAt => _prefs.getInt('morningAdhkarAt');

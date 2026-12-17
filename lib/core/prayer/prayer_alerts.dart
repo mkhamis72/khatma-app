@@ -11,6 +11,9 @@ import 'prayer_times.dart';
 /// PrayTimes.org).
 const adhanSounds = ['egypt', 'makkah', 'madinah', 'abdulbasit', 'minshawi'];
 
+/// Minutes the user can pick for the reminder before each prayer; 0 is off.
+const prayerBeforeChoices = [0, 5, 10, 15, 20, 30, 45, 60];
+
 String adhanName(AppLocalizations l10n, String sound) => switch (sound) {
   'egypt' => l10n.adhanEgypt,
   'makkah' => l10n.adhanMakkah,
@@ -29,11 +32,14 @@ abstract class PrayerAlerts {
   /// Asks to allow notifications (and on time alarms). True when allowed.
   Future<bool> requestPermission();
 
-  /// Replaces all earlier prayer notifications with these, played with
-  /// [sound] (see `AppSettings.prayerSound`).
+  /// Replaces all earlier prayer notifications with these: one at each
+  /// prayer when [atTime], played with [sound] (see `AppSettings.prayerSound`),
+  /// and one [beforeMinutes] earlier when that is above 0.
   Future<void> schedule(
     List<(Prayer, DateTime)> times, {
     required String sound,
+    bool atTime = true,
+    int beforeMinutes = 0,
   });
 
   /// Shows a notification now with [sound], so the user can hear it.
@@ -56,6 +62,8 @@ class NoPrayerAlerts implements PrayerAlerts {
   Future<void> schedule(
     List<(Prayer, DateTime)> times, {
     required String sound,
+    bool atTime = true,
+    int beforeMinutes = 0,
   }) async {}
 
   @override
@@ -70,9 +78,13 @@ class NoPrayerAlerts implements PrayerAlerts {
 class LocalPrayerAlerts implements PrayerAlerts {
   LocalPrayerAlerts();
 
-  /// Prayer notifications use ids from here up; the reading reminder is 1.
+  /// Prayer notifications use ids from here up; the reading reminder is 1,
+  /// adhkar 200 up.
   static const _firstId = 100;
   static const _maxCount = 60;
+
+  /// Reminders before the prayers use ids from here up.
+  static const _firstBeforeId = 300;
 
   final _plugin = FlutterLocalNotificationsPlugin();
 
@@ -115,6 +127,16 @@ class LocalPrayerAlerts implements PrayerAlerts {
     );
   }
 
+  static NotificationDetails _beforeDetails(AppLocalizations l10n) =>
+      NotificationDetails(
+        android: AndroidNotificationDetails(
+          'prayer_before',
+          l10n.prayerBeforeChannel,
+          importance: Importance.max,
+          priority: Priority.max,
+        ),
+      );
+
   @override
   Future<void> preview(String sound) async {
     final l10n = lookupAppLocalizations(const Locale('ar'));
@@ -130,31 +152,51 @@ class LocalPrayerAlerts implements PrayerAlerts {
   Future<void> schedule(
     List<(Prayer, DateTime)> times, {
     required String sound,
+    bool atTime = true,
+    int beforeMinutes = 0,
   }) async {
     await cancel();
     final l10n = lookupAppLocalizations(const Locale('ar'));
     final exact = await _android?.canScheduleExactNotifications() ?? false;
+    final mode = exact
+        ? AndroidScheduleMode.exactAllowWhileIdle
+        : AndroidScheduleMode.inexactAllowWhileIdle;
+    final now = DateTime.now();
     final details = _details(l10n, sound);
+    final beforeDetails = _beforeDetails(l10n);
     var id = _firstId;
+    var beforeId = _firstBeforeId;
     for (final (prayer, at) in times.take(_maxCount)) {
       final name = prayerName(l10n, prayer);
-      await _plugin.zonedSchedule(
-        id: id++,
-        title: l10n.prayerAlertTitle(name),
-        body: l10n.prayerAlertBody(name),
-        scheduledDate: tz.TZDateTime.from(at, tz.local),
-        notificationDetails: details,
-        androidScheduleMode: exact
-            ? AndroidScheduleMode.exactAllowWhileIdle
-            : AndroidScheduleMode.inexactAllowWhileIdle,
-      );
+      if (atTime) {
+        await _plugin.zonedSchedule(
+          id: id++,
+          title: l10n.prayerAlertTitle(name),
+          body: l10n.prayerAlertBody(name),
+          scheduledDate: tz.TZDateTime.from(at, tz.local),
+          notificationDetails: details,
+          androidScheduleMode: mode,
+        );
+      }
+      final early = at.subtract(Duration(minutes: beforeMinutes));
+      if (beforeMinutes > 0 && early.isAfter(now)) {
+        await _plugin.zonedSchedule(
+          id: beforeId++,
+          title: l10n.prayerBeforeTitle(name, beforeMinutes),
+          body: l10n.prayerBeforeBody(name),
+          scheduledDate: tz.TZDateTime.from(early, tz.local),
+          notificationDetails: beforeDetails,
+          androidScheduleMode: mode,
+        );
+      }
     }
   }
 
   @override
   Future<void> cancel() async {
-    for (var id = _firstId; id < _firstId + _maxCount; id++) {
-      await _plugin.cancel(id: id);
+    for (var i = 0; i < _maxCount; i++) {
+      await _plugin.cancel(id: _firstId + i);
+      await _plugin.cancel(id: _firstBeforeId + i);
     }
   }
 }
@@ -169,7 +211,7 @@ String prayerName(AppLocalizations l10n, Prayer p) => switch (p) {
 };
 
 /// Keeps the prayer notifications in step with the settings: sets them
-/// again whenever the place, method, sound or switch changes, and on start
+/// again whenever the place, method, sound, early reminder or switch changes, and on start
 /// (so the coming days are always covered).
 class PrayerAlertScheduler {
   PrayerAlertScheduler(this.settings, this.alerts, {DateTime Function()? now})
@@ -199,6 +241,7 @@ class PrayerAlertScheduler {
     return [
       settings.prayerAlerts,
       settings.prayerSound,
+      settings.prayerBeforeMinutes,
       settings.prayerMethod,
       place?.latitude,
       place?.longitude,
@@ -210,7 +253,8 @@ class PrayerAlertScheduler {
     if (!alerts.supported) return;
     _last = _signature();
     final place = settings.place;
-    if (!settings.prayerAlerts || place == null) {
+    final before = settings.prayerBeforeMinutes;
+    if ((!settings.prayerAlerts && before <= 0) || place == null) {
       await alerts.cancel();
       return;
     }
@@ -218,6 +262,8 @@ class PrayerAlertScheduler {
     await alerts.schedule(
       upcomingPrayers(_now(), place, method, days: days - 1),
       sound: settings.prayerSound,
+      atTime: settings.prayerAlerts,
+      beforeMinutes: before,
     );
   }
 }
