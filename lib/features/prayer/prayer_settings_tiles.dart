@@ -27,6 +27,22 @@ class PrayerSettingsTiles extends StatelessWidget {
     settings.prayerAlerts = on;
   }
 
+  Future<void> _pickBefore(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final denied = AppLocalizations.of(context).settingsReminderDenied;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _BeforePicker(current: settings.prayerBeforeMinutes),
+    );
+    if (picked == null) return;
+    if (picked > 0 && !await alerts.requestPermission()) {
+      messenger.showSnackBar(SnackBar(content: Text(denied)));
+      return;
+    }
+    settings.prayerBeforeMinutes = picked;
+  }
+
   Future<void> _pickMethod(BuildContext context) async {
     final picked = await showModalBottomSheet<String>(
       context: context,
@@ -90,6 +106,17 @@ class PrayerSettingsTiles extends StatelessWidget {
               ),
             ),
           ],
+          ListTile(
+            leading: const Icon(Icons.alarm_rounded, size: 32),
+            title: Text(l10n.prayerBefore, style: theme.textTheme.titleLarge),
+            subtitle: Text(
+              settings.prayerBeforeMinutes > 0 && place == null
+                  ? l10n.prayerAlertsNeedPlace
+                  : beforeText(l10n, settings.prayerBeforeMinutes),
+            ),
+            trailing: const Icon(Icons.edit_rounded),
+            onTap: () => _pickBefore(context),
+          ),
         ],
         ListTile(
           leading: const Icon(Icons.calculate_rounded, size: 32),
@@ -109,6 +136,54 @@ String methodName(AppLocalizations l10n, String method) {
   return l10n.localeName == 'ar' ? names.$1 : names.$2;
 }
 
+String beforeText(AppLocalizations l10n, int minutes) =>
+    minutes > 0 ? l10n.prayerBeforeOn(minutes) : l10n.prayerBeforeOff;
+
+/// Lists "off" (returned as 0) and the minutes to choose from.
+class _BeforePicker extends StatelessWidget {
+  const _BeforePicker({required this.current});
+
+  final int current;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return SafeArea(
+      child: SizedBox(
+        height: MediaQuery.sizeOf(context).height * 0.8,
+        child: RadioGroup<int>(
+          groupValue: current,
+          onChanged: (v) => Navigator.pop(context, v),
+          child: ListView(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                child: Text(
+                  l10n.prayerBefore,
+                  style: theme.textTheme.titleLarge,
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Text(l10n.prayerBeforeHint),
+              ),
+              for (final m in prayerBeforeChoices)
+                RadioListTile<int>(
+                  title: Text(
+                    beforeText(l10n, m),
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  value: m,
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// Lists "automatic" (returned as '') and every method.
 class _MethodPicker extends StatelessWidget {
   const _MethodPicker({required this.settings});
@@ -121,9 +196,7 @@ class _MethodPicker extends StatelessWidget {
     final place = settings.place;
     final auto = place == null
         ? l10n.prayerMethodAuto('…')
-        : l10n.prayerMethodAuto(
-            methodName(l10n, prayerMethodFor(place, null)),
-          );
+        : l10n.prayerMethodAuto(methodName(l10n, prayerMethodFor(place, null)));
     final current = settings.prayerMethod ?? '';
     return SafeArea(
       child: SizedBox(
